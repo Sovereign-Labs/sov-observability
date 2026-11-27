@@ -101,3 +101,11 @@ After editing a dashboard in Grafana:
 1. Export it to JSON from the dashboard settings
 2. Save to `grafana/dashboards/` directory
 3. Changes will persist on next restart
+
+## Alert Rules
+
+`grafana/alerting/` holds Grafana alert rules in the file-provisioning format (not mounted by
+`docker-compose.yml`). `relay-resync.yaml` backs the `relay_resync` dashboard: provision it
+with `RELAY_RESYNC_INFLUX_UID` set to the Flux InfluxDB datasource uid, or recreate its two
+rules in the Grafana UI from the queries in the file. Give them the labels the notification
+policy uses to route the rollup alerts, so both reach the same contact point.

@@ -1,0 +1,404 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Nightly relay/sdk-upgrade resync trigger on the Hetzner acceptance runner, and acceptance run results.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Last trigger",
+      "description": "Time since the last relay_resync_trigger point. Red after 26h: the timer, the host or the metrics path is down (journalctl -t relay-resync-trigger).",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "${DS}" },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field == \"value\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "none in 30d",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 90000 },
+              { "color": "red", "value": 93600 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Last trigger outcome",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "${DS}" },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field == \"value\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, outcome: r.outcome}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "none in 30d",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "text", "value": null }] },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "started": { "color": "blue", "index": 0 },
+                "skipped": { "color": "green", "index": 1 },
+                "error": { "color": "red", "index": 2 }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^outcome$/", "values": false }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Last resync result",
+      "gridPos": { "h": 5, "w": 4, "x": 12, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "${DS}" },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"value\" and r.preset == \"resync\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, outcome: r.outcome}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "none in 90d",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "text", "value": null }] },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "success": { "color": "green", "index": 0 },
+                "failure": { "color": "red", "index": 1 }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/^outcome$/", "values": false }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Days since last successful resync",
+      "description": "Grows legitimately while relay/sdk-upgrade has nothing new; see Pending promotion.",
+      "gridPos": { "h": 5, "w": 4, "x": 16, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "${DS}" },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"value\" and r.preset == \"resync\" and r.outcome == \"success\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 86400000000000.0}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "noValue": "none in 90d",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Pending promotion",
+      "description": "Nights with trigger outcome started since the last successful resync: relay/sdk-upgrade has been waiting this many runs.",
+      "gridPos": { "h": 5, "w": 4, "x": 20, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "${DS}" },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "A",
+          "query": "starts = from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field == \"value\" and r.outcome == \"started\")\n  |> map(fn: (r) => ({_time: r._time, started: 1, succeeded: 0}))\nsuccesses = from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"value\" and r.preset == \"resync\" and r.outcome == \"success\")\n  |> map(fn: (r) => ({_time: r._time, started: 0, succeeded: 1}))\nunion(tables: [starts, successes])\n  |> group()\n  |> sort(columns: [\"_time\"], desc: true)\n  |> cumulativeSum(columns: [\"succeeded\"])\n  |> filter(fn: (r) => r.succeeded == 0)\n  |> sum(column: \"started\")\n  |> map(fn: (r) => ({_value: r.started}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "0",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 3 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "Trigger history, 30 days",
+      "description": "One cell per night, 22:00 to 22:00 UTC (the timer fires at 22:00 UTC), coloured by the last trigger outcome in it. \"did not run\" means no point that night.",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 5 },
+      "datasource": { "type": "influxdb", "uid": "${DS}" },
+      "timeFrom": "30d",
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field == \"value\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> map(fn: (r) => ({_start: r._start, _stop: r._stop, _time: r._time, _value: r.outcome}))\n  |> aggregateWindow(every: 1d, offset: 22h, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, outcome: if exists r._value then r._value else \"did not run\"}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "text", "value": null }] },
+          "custom": { "fillOpacity": 80, "lineWidth": 1 },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "started": { "color": "blue", "index": 0 },
+                "skipped": { "color": "green", "index": 1 },
+                "error": { "color": "red", "index": 2 },
+                "did not run": { "color": "#3d3d3d", "index": 3 }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": false,
+        "alignValue": "left",
+        "rowHeight": 0.9,
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "single", "sort": "none" }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Trigger log",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 10 },
+      "datasource": { "type": "influxdb", "uid": "${DS}" },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field != \"value\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"_time\", \"outcome\", \"sdk_upgrade_sha\", \"relay_main_sha\", \"message\", \"http_status\", \"host\"])\n  |> sort(columns: [\"_time\"], desc: true)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "align": "auto", "cellOptions": { "type": "auto" }, "inspect": true },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "started": { "color": "blue", "index": 0 },
+                "skipped": { "color": "green", "index": 1 },
+                "error": { "color": "red", "index": 2 }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "_time" }, "properties": [{ "id": "displayName", "value": "time" }, { "id": "custom.width", "value": 170 }] },
+          { "matcher": { "id": "byName", "options": "outcome" }, "properties": [{ "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "custom.width", "value": 90 }] },
+          { "matcher": { "id": "byName", "options": "http_status" }, "properties": [{ "id": "custom.width", "value": 100 }] }
+        ]
+      },
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "footer": { "show": false, "reducer": ["sum"], "fields": "" }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": { "_time": 0, "outcome": 1, "sdk_upgrade_sha": 2, "relay_main_sha": 3, "message": 4, "http_status": 5, "host": 6 }
+          }
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Resync duration",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 19 },
+      "datasource": { "type": "influxdb", "uid": "${DS}" },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "success",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"duration_seconds\" and r.preset == \"resync\" and r.outcome == \"success\")\n  |> group()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"success\"})"
+        },
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "failure",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"duration_seconds\" and r.preset == \"resync\" and r.outcome == \"failure\")\n  |> group()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"failure\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": { "mode": "fixed" },
+          "custom": { "drawStyle": "points", "pointSize": 10, "showPoints": "always", "lineWidth": 1, "fillOpacity": 0, "spanNulls": false }
+        },
+        "overrides": [
+          { "matcher": { "id": "byFrameRefID", "options": "success" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }] },
+          { "matcher": { "id": "byFrameRefID", "options": "failure" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } }] }
+        ]
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "single", "sort": "none" }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Run log",
+      "description": "Every finished acceptance run on the host, both presets.",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 27 },
+      "datasource": { "type": "influxdb", "uid": "${DS}" },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "${DS}" },
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field != \"value\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"_time\", \"preset\", \"repo\", \"outcome\", \"commit_sha\", \"duration_seconds\", \"error\", \"run_id\", \"host\"])\n  |> sort(columns: [\"_time\"], desc: true)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "align": "auto", "cellOptions": { "type": "auto" }, "inspect": true },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "success": { "color": "green", "index": 0 },
+                "failure": { "color": "red", "index": 1 }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "_time" }, "properties": [{ "id": "displayName", "value": "time" }, { "id": "custom.width", "value": 170 }] },
+          { "matcher": { "id": "byName", "options": "outcome" }, "properties": [{ "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "custom.width", "value": 90 }] },
+          { "matcher": { "id": "byName", "options": "duration_seconds" }, "properties": [{ "id": "unit", "value": "s" }, { "id": "displayName", "value": "duration" }, { "id": "custom.width", "value": 100 }] }
+        ]
+      },
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "footer": { "show": false, "reducer": ["sum"], "fields": "" }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": { "_time": 0, "preset": 1, "repo": 2, "outcome": 3, "commit_sha": 4, "duration_seconds": 5, "error": 6, "run_id": 7, "host": 8 }
+          }
+        }
+      ]
+    }
+  ],
+  "refresh": "5m",
+  "schemaVersion": 41,
+  "tags": ["influxdb", "sovereign", "relay"],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "name": "DS",
+        "options": [],
+        "query": "influxdb",
+        "refresh": 1,
+        "regex": "",
+        "type": "datasource"
+      },
+      {
+        "current": {},
+        "datasource": { "type": "influxdb", "uid": "${DS}" },
+        "definition": "buckets()",
+        "name": "bucket",
+        "options": [],
+        "query": { "query": "buckets()" },
+        "refresh": 1,
+        "regex": "",
+        "sort": 6,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-30d", "to": "now" },
+  "timepicker": {},
+  "timezone": "utc",
+  "title": "Relay Resync Trigger",
+  "uid": "relay_resync",
+  "version": 1,
+  "weekStart": ""
+}

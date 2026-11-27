@@ -1,0 +1,88 @@
+# Grafana alert rules for the relay resync trigger (dashboard uid relay_resync).
+# Reads bucket "acceptance", where the acceptance runner and its nightly trigger write.
+# Grafana expands $RELAY_RESYNC_INFLUX_UID (uid of the Flux InfluxDB datasource) when this
+# file is provisioned; to create the rules by hand, copy the queries and settings below.
+# Rules carry no receiver: they follow the notification policy. Routing is not stored in this
+# repo, so before creating them check which policy delivers the rollup alerts to their contact
+# point and add the labels it matches on next to `service: relay-resync`.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: relay-resync
+    folder: Relay
+    interval: 5m
+    rules:
+      - uid: relay_resync_did_not_run
+        title: Resync trigger did not run
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 93600, to: 0 }
+            datasourceUid: $RELAY_RESYNC_INFLUX_UID
+            model:
+              refId: A
+              query: |-
+                from(bucket: "acceptance")
+                  |> range(start: -26h)
+                  |> filter(fn: (r) => r._measurement == "relay_resync_trigger" and r._field == "value")
+                  |> group()
+                  |> count()
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: No relay_resync_trigger point in the last 26h
+          description: >-
+            The Hetzner timer, the host or its InfluxDB write path is down.
+            On the host: systemctl status relay-resync-trigger.timer; journalctl -t relay-resync-trigger.
+        labels:
+          service: relay-resync
+      - uid: relay_resync_failed
+        title: Resync trigger or run failed
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 86400, to: 0 }
+            datasourceUid: $RELAY_RESYNC_INFLUX_UID
+            model:
+              refId: A
+              query: |-
+                errors = from(bucket: "acceptance")
+                  |> range(start: -24h)
+                  |> filter(fn: (r) => r._measurement == "relay_resync_trigger" and r._field == "value" and r.outcome == "error")
+                failures = from(bucket: "acceptance")
+                  |> range(start: -24h)
+                  |> filter(fn: (r) => r._measurement == "acceptance_run" and r._field == "value" and r.preset == "resync" and r.outcome == "failure")
+                union(tables: [errors, failures])
+                  |> group()
+                  |> count()
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        noDataState: OK
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: Relay resync trigger error or resync run failure in the last 24h
+          description: See the Trigger log and Run log panels of the Relay Resync Trigger dashboard (uid relay_resync).
+        labels:
+          service: relay-resync
