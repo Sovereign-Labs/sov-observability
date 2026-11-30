@@ -63,7 +63,7 @@ groups:
                   |> filter(fn: (r) => r._measurement == "relay_resync_trigger" and r._field == "value" and r.outcome == "error")
                 failures = from(bucket: "acceptance")
                   |> range(start: -24h)
-                  |> filter(fn: (r) => r._measurement == "acceptance_run" and r._field == "value" and r.preset == "resync" and r.outcome == "failure")
+                  |> filter(fn: (r) => r._measurement == "acceptance_run" and r._field == "value" and r.preset == "resync" and r.repo == "rollup-starter" and r.outcome == "failure")
                 union(tables: [errors, failures])
                   |> group()
                   |> count()

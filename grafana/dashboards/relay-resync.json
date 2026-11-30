@@ -102,7 +102,7 @@
         {
           "datasource": { "type": "influxdb", "uid": "${DS}" },
           "refId": "A",
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"value\" and r.preset == \"resync\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, outcome: r.outcome}))"
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"value\" and r.preset == \"resync\" and r.repo == \"rollup-starter\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, outcome: r.outcome}))"
         }
       ],
       "fieldConfig": {
@@ -140,7 +140,7 @@
         {
           "datasource": { "type": "influxdb", "uid": "${DS}" },
           "refId": "A",
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"value\" and r.preset == \"resync\" and r.outcome == \"success\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 86400000000000.0}))"
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"value\" and r.preset == \"resync\" and r.repo == \"rollup-starter\" and r.outcome == \"success\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: int(v: now()) - int(v: r._time)) / 86400000000000.0}))"
         }
       ],
       "fieldConfig": {
@@ -171,7 +171,7 @@
         {
           "datasource": { "type": "influxdb", "uid": "${DS}" },
           "refId": "A",
-          "query": "starts = from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field == \"value\" and r.outcome == \"started\")\n  |> map(fn: (r) => ({_time: r._time, started: 1, succeeded: 0}))\nsuccesses = from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"value\" and r.preset == \"resync\" and r.outcome == \"success\")\n  |> map(fn: (r) => ({_time: r._time, started: 0, succeeded: 1}))\nunion(tables: [starts, successes])\n  |> group()\n  |> sort(columns: [\"_time\"], desc: true)\n  |> cumulativeSum(columns: [\"succeeded\"])\n  |> filter(fn: (r) => r.succeeded == 0)\n  |> sum(column: \"started\")\n  |> map(fn: (r) => ({_value: r.started}))"
+          "query": "starts = from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field == \"value\" and r.outcome == \"started\")\n  |> map(fn: (r) => ({_time: r._time, started: 1, succeeded: 0}))\nsuccesses = from(bucket: \"${bucket}\")\n  |> range(start: -90d)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"value\" and r.preset == \"resync\" and r.repo == \"rollup-starter\" and r.outcome == \"success\")\n  |> map(fn: (r) => ({_time: r._time, started: 0, succeeded: 1}))\nunion(tables: [starts, successes])\n  |> group()\n  |> sort(columns: [\"_time\"], desc: true)\n  |> cumulativeSum(columns: [\"succeeded\"])\n  |> filter(fn: (r) => r.succeeded == 0)\n  |> sum(column: \"started\")\n  |> map(fn: (r) => ({_value: r.started}))"
         }
       ],
       "fieldConfig": {
@@ -295,12 +295,12 @@
         {
           "datasource": { "type": "influxdb", "uid": "${DS}" },
           "refId": "success",
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"duration_seconds\" and r.preset == \"resync\" and r.outcome == \"success\")\n  |> group()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"success\"})"
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"duration_seconds\" and r.preset == \"resync\" and r.repo == \"rollup-starter\" and r.outcome == \"success\")\n  |> group()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"success\"})"
         },
         {
           "datasource": { "type": "influxdb", "uid": "${DS}" },
           "refId": "failure",
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"duration_seconds\" and r.preset == \"resync\" and r.outcome == \"failure\")\n  |> group()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"failure\"})"
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"acceptance_run\" and r._field == \"duration_seconds\" and r.preset == \"resync\" and r.repo == \"rollup-starter\" and r.outcome == \"failure\")\n  |> group()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"failure\"})"
         }
       ],
       "fieldConfig": {
@@ -322,7 +322,7 @@
     {
       "type": "table",
       "title": "Run log",
-      "description": "Every finished acceptance run on the host, both presets.",
+      "description": "Every finished run on the host. Release resyncs have repo rollup-starter; manual CLI runs and the SDK nightly have repo sovereign-sdk.",
       "gridPos": { "h": 9, "w": 24, "x": 0, "y": 27 },
       "datasource": { "type": "influxdb", "uid": "${DS}" },
       "targets": [
