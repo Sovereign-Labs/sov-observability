@@ -1,5 +1,6 @@
-# Grafana alert rules for the relay resync trigger (dashboard uid relay_resync).
-# Reads bucket "acceptance", where the acceptance runner and its nightly trigger write.
+# Grafana alert rules for the relay release gate (dashboard uid relay_resync).
+# Reads bucket "acceptance", where the acceptance runner writes its run results and one
+# relay_resync_trigger point per call of rollup-starter's nightly relay-promote workflow.
 # Grafana expands $RELAY_RESYNC_INFLUX_UID (uid of the Flux InfluxDB datasource) when this
 # file is provisioned; to create the rules by hand, copy the queries and settings below.
 # Rules carry no receiver: they follow the notification policy. Routing is not stored in this
@@ -44,8 +45,9 @@ groups:
         annotations:
           summary: No relay_resync_trigger point in the last 26h
           description: >-
-            The Hetzner timer, the host or its InfluxDB write path is down.
-            On the host: systemctl status relay-resync-trigger.timer; journalctl -t relay-resync-trigger.
+            The relay-promote workflow in rollup-starter did not run (check its Actions runs; GitHub
+            disables schedules after 60 days without repository activity), could not reach the runner
+            (failed run, Slack), or the runner cannot write to InfluxDB (journalctl -u acceptance-server).
         labels:
           service: relay-resync
       - uid: relay_resync_failed

@@ -12,7 +12,7 @@
       }
     ]
   },
-  "description": "Nightly relay/sdk-upgrade resync trigger on the Hetzner acceptance runner, and acceptance run results.",
+  "description": "Nightly relay release gate (rollup-starter relay-promote workflow calling the Hetzner acceptance runner), and acceptance run results.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
@@ -21,7 +21,7 @@
     {
       "type": "stat",
       "title": "Last trigger",
-      "description": "Time since the last relay_resync_trigger point. Red after 26h: the timer, the host or the metrics path is down (journalctl -t relay-resync-trigger).",
+      "description": "Time since the last relay_resync_trigger point. Red after 26h: the relay-promote workflow in rollup-starter did not run or could not reach the runner, or the runner cannot write to InfluxDB.",
       "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
       "datasource": { "type": "influxdb", "uid": "${DS}" },
       "targets": [
@@ -78,7 +78,9 @@
               "options": {
                 "started": { "color": "blue", "index": 0 },
                 "skipped": { "color": "green", "index": 1 },
-                "error": { "color": "red", "index": 2 }
+                "error": { "color": "red", "index": 2 },
+                "running": { "color": "purple", "index": 5 },
+                "promote": { "color": "dark-green", "index": 6 }
               }
             }
           ]
@@ -164,7 +166,7 @@
     {
       "type": "stat",
       "title": "Pending promotion",
-      "description": "Nights with trigger outcome started since the last successful resync: relay/sdk-upgrade has been waiting this many runs.",
+      "description": "Resyncs started (trigger outcome started) since the last successful resync: attempts relay/sdk-upgrade has needed so far.",
       "gridPos": { "h": 5, "w": 4, "x": 20, "y": 0 },
       "datasource": { "type": "influxdb", "uid": "${DS}" },
       "targets": [
@@ -201,7 +203,7 @@
     {
       "type": "state-timeline",
       "title": "Trigger history, 30 days",
-      "description": "One cell per night, 22:00 to 22:00 UTC (the timer fires at 22:00 UTC), coloured by the last trigger outcome in it. \"did not run\" means no point that night.",
+      "description": "One cell per night, 22:00 to 22:00 UTC (the workflow is scheduled at 22:00 UTC; GitHub may start it late), coloured by the last trigger outcome in it. \"did not run\" means no point that night.",
       "gridPos": { "h": 5, "w": 24, "x": 0, "y": 5 },
       "datasource": { "type": "influxdb", "uid": "${DS}" },
       "timeFrom": "30d",
@@ -224,6 +226,8 @@
                 "started": { "color": "blue", "index": 0 },
                 "skipped": { "color": "green", "index": 1 },
                 "error": { "color": "red", "index": 2 },
+                "running": { "color": "purple", "index": 5 },
+                "promote": { "color": "dark-green", "index": 6 },
                 "did not run": { "color": "#3d3d3d", "index": 3 }
               }
             }
@@ -249,7 +253,7 @@
         {
           "datasource": { "type": "influxdb", "uid": "${DS}" },
           "refId": "A",
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field != \"value\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"_time\", \"outcome\", \"sdk_upgrade_sha\", \"relay_main_sha\", \"message\", \"http_status\", \"host\"])\n  |> sort(columns: [\"_time\"], desc: true)"
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field != \"value\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> group()\n  |> keep(columns: [\"_time\", \"outcome\", \"sdk_upgrade_sha\", \"relay_main_sha\", \"message\", \"host\"])\n  |> sort(columns: [\"_time\"], desc: true)"
         }
       ],
       "fieldConfig": {
@@ -261,15 +265,16 @@
               "options": {
                 "started": { "color": "blue", "index": 0 },
                 "skipped": { "color": "green", "index": 1 },
-                "error": { "color": "red", "index": 2 }
+                "error": { "color": "red", "index": 2 },
+                "running": { "color": "purple", "index": 5 },
+                "promote": { "color": "dark-green", "index": 6 }
               }
             }
           ]
         },
         "overrides": [
           { "matcher": { "id": "byName", "options": "_time" }, "properties": [{ "id": "displayName", "value": "time" }, { "id": "custom.width", "value": 170 }] },
-          { "matcher": { "id": "byName", "options": "outcome" }, "properties": [{ "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "custom.width", "value": 90 }] },
-          { "matcher": { "id": "byName", "options": "http_status" }, "properties": [{ "id": "custom.width", "value": 100 }] }
+          { "matcher": { "id": "byName", "options": "outcome" }, "properties": [{ "id": "custom.cellOptions", "value": { "type": "color-text" } }, { "id": "custom.width", "value": 90 }] }
         ]
       },
       "options": {
@@ -281,7 +286,7 @@
         {
           "id": "organize",
           "options": {
-            "indexByName": { "_time": 0, "outcome": 1, "sdk_upgrade_sha": 2, "relay_main_sha": 3, "message": 4, "http_status": 5, "host": 6 }
+            "indexByName": { "_time": 0, "outcome": 1, "sdk_upgrade_sha": 2, "relay_main_sha": 3, "message": 4, "host": 5 }
           }
         }
       ]
