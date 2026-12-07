@@ -1,0 +1,42 @@
+[
+  {
+    "id": -1,
+    "title": "Shared with me",
+    "uid": "sharedwithme"
+  },
+  {
+    "id": 16,
+    "title": "GTE Testnet Alerts",
+    "uid": "bf31pfm6ipkw0a"
+  },
+  {
+    "id": 34,
+    "title": "Hyperlane",
+    "uid": "dfa64j9pi5erkc"
+  },
+  {
+    "id": 11,
+    "title": "Old",
+    "uid": "aemqb6acb6p6oe"
+  },
+  {
+    "id": 10,
+    "title": "Sovereign",
+    "uid": "femqb5dojz9xcc"
+  },
+  {
+    "id": 37,
+    "title": "Sovereign Infra",
+    "uid": "afc4u8cen8veod"
+  },
+  {
+    "id": 18,
+    "title": "Sovereign Rollups",
+    "uid": "df6kjxqpvxvcwb"
+  },
+  {
+    "id": 9,
+    "title": "Under Construction",
+    "uid": "cemqb3nkyct1ce"
+  }
+]

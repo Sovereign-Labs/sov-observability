@@ -1,0 +1,1205 @@
+{
+  "dashboard": {
+    "description": "Overlays two soak runs on elapsed time. Each run is shifted so its start = 2000-01-01T00:00Z; the time picker selects elapsed minutes. Runs come from soak_run markers (sov-hetzner-1:~/soak-markers.sh), refreshed on dashboard load.",
+    "id": 51,
+    "panels": [
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "Node-side TPS (sov_rollup_runner_counts.transactions_c summed per agg_interval). Ignores agg_func.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "short"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(A .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "blue",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "orange",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 0,
+          "y": 0
+        },
+        "id": 1,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "p95",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nagg = (tables=<-) => tables |> aggregateWindow(every: ${agg_interval}, fn: sum, createEmpty: false) |> map(fn: (r) => ({r with _value: float(v: r._value) / (float(v: int(v: ${agg_interval})) / 1000000000.0)}))\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"sov_rollup_runner_counts\" and r._field == \"transactions_c\")\n    |> agg()\n    |> group(columns: [\"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: \"tps\" + \" (\" + label + \")\"}))\n    |> drop(columns: [\"_start\", \"_stop\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Transactions Per Second",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "sov_runner_process_stf_changes stages, \u00b5s.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "\u00b5s"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 12,
+          "y": 0
+        },
+        "id": 2,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: ${agg_interval}, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"sov_runner_process_stf_changes\" and r._field != \"da_height\" and r._field != \"last_finalized_slot_number\" and r._field != \"proofs_count\" and r._field != \"finalized_transitions_count\")\n    |> agg()\n    |> group(columns: [\"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: r._field + \" (\" + label + \")\"}))\n    |> drop(columns: [\"_start\", \"_stop\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Runner STF changes processing detailed",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "Per-tx STF time on the node, excludes signature check.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "\u00b5s"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(A .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "blue",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "orange",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 0,
+          "y": 11
+        },
+        "id": 3,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: ${agg_interval}, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"sov_rollup_transaction_execution_us\" and r._field == \"value\" and r.context == \"Node\")\n    |> agg()\n    |> group(columns: [\"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: \"node tx\" + \" (\" + label + \")\"}))\n    |> drop(columns: [\"_start\", \"_stop\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Transaction Processing Time (Node)",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "Per-tx STF time in the sequencer, excludes signature check.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "\u00b5s"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(A .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "blue",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "orange",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 12,
+          "y": 11
+        },
+        "id": 4,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: ${agg_interval}, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"sov_rollup_transaction_execution_us\" and r._field == \"value\" and r.context == \"Sequencer\")\n    |> agg()\n    |> group(columns: [\"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: \"sequencer tx\" + \" (\" + label + \")\"}))\n    |> drop(columns: [\"_start\", \"_stop\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Transaction Processing Time (Sequencer)",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "sov_rollup_runner_times_us, \u00b5s.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "\u00b5s"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 0,
+          "y": 22
+        },
+        "id": 5,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: ${agg_interval}, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"sov_rollup_runner_times_us\" and r._field != \"da_height\")\n    |> agg()\n    |> group(columns: [\"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: r._field + \" (\" + label + \")\"}))\n    |> drop(columns: [\"_start\", \"_stop\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Runner loop times",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "sov_rollup_slot_execution_time_us (context=Node), \u00b5s.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "\u00b5s"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 12,
+          "y": 22
+        },
+        "id": 6,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: ${agg_interval}, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"sov_rollup_slot_execution_time_us\" and r.context == \"Node\" and r._field != \"da_height\" and r._field != \"rollup_height\" and r._field != \"visible_slot_number\" and r._field != \"gas_used_compute\" and r._field != \"gas_used_mem\")\n    |> agg()\n    |> group(columns: [\"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: r._field + \" (\" + label + \")\"}))\n    |> drop(columns: [\"_start\", \"_stop\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Node Slot Processing Times",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "sov_nomt_commit_detailed, \u00b5s.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "\u00b5s"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 0,
+          "y": 33
+        },
+        "id": 7,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: ${agg_interval}, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"sov_nomt_commit_detailed\" and r._field != \"merklized_attempts_write_user\" and r._field != \"merklized_write_attempts_kernel\")\n    |> agg()\n    |> group(columns: [\"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: r._field + \" (\" + label + \")\"}))\n    |> drop(columns: [\"_start\", \"_stop\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Nomt Commit Detailed",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "sov_rollup_slot_execution_time_us for every context (Node, Sequencer, ...), \u00b5s.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "\u00b5s"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 12,
+          "y": 33
+        },
+        "id": 8,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: ${agg_interval}, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"sov_rollup_slot_execution_time_us\" and r._field != \"da_height\" and r._field != \"rollup_height\" and r._field != \"visible_slot_number\" and r._field != \"gas_used_compute\" and r._field != \"gas_used_mem\")\n    |> agg()\n    |> group(columns: [\"_field\", \"context\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: (if exists r.context then r.context + \" \" else \"\") + r._field + \" (\" + label + \")\"}))\n    |> drop(columns: [\"_start\", \"_stop\", \"context\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Slot Processing Times",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "sov_rollup_http_handlers processing_time_us per method, path and status, \u00b5s.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "\u00b5s"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 0,
+          "y": 44
+        },
+        "id": 9,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: ${agg_interval}, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: ${agg_interval}, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"sov_rollup_http_handlers\" and r._field == \"processing_time_us\")\n    |> agg()\n    |> group(columns: [\"path\", \"req_method\", \"resp_status\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: (if exists r.req_method then r.req_method + \" \" else \"\") + (if exists r.path then r.path else \"\") + (if exists r.resp_status then \" \" + r.resp_status else \"\") + \" (\" + label + \")\"}))\n    |> drop(columns: [\"_start\", \"_stop\", \"path\", \"req_method\", \"resp_status\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "HTTP Handler Times",
+        "type": "timeseries"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 55
+        },
+        "id": 10,
+        "panels": [],
+        "title": "Host metrics (${host})",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "Telegraf cpu-total on ${host}: busy = 100 \u2212 usage_idle, and usage_iowait. Uses agg_func; windows are at least 30 s (Telegraf interval).",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "percent"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 0,
+          "y": 56
+        },
+        "id": 11,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nevery = if int(v: ${agg_interval}) < int(v: 30s) then 30s else ${agg_interval}\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: every, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: every, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: every, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: every, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: every, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"cpu\" and r.cpu == \"cpu-total\" and (r._field == \"usage_idle\" or r._field == \"usage_iowait\"))\n    |> map(fn: (r) => ({r with _value: if r._field == \"usage_idle\" then 100.0 - r._value else r._value}))\n    |> agg()\n    |> group(columns: [\"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: (if r._field == \"usage_idle\" then \"busy\" else \"iowait\") + \" (\" + label + \")\"}))\n    |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "CPU",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "Telegraf mem on ${host}: used and cached (page cache). Uses agg_func; windows are at least 30 s.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "bytes"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 12,
+          "y": 56
+        },
+        "id": 12,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nevery = if int(v: ${agg_interval}) < int(v: 30s) then 30s else ${agg_interval}\nagg = (tables=<-) =>\n  if \"${agg_func}\" == \"median\" then tables |> aggregateWindow(every: every, fn: median, createEmpty: false)\n  else if \"${agg_func}\" == \"p90\" then tables |> aggregateWindow(every: every, fn: (column, tables=<-) => tables |> quantile(q: 0.90, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"p99\" then tables |> aggregateWindow(every: every, fn: (column, tables=<-) => tables |> quantile(q: 0.99, column: column), createEmpty: false)\n  else if \"${agg_func}\" == \"max\" then tables |> aggregateWindow(every: every, fn: max, createEmpty: false)\n  else tables |> aggregateWindow(every: every, fn: mean, createEmpty: false)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"mem\" and (r._field == \"used\" or r._field == \"cached\"))\n    |> agg()\n    |> group(columns: [\"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: r._field + \" (\" + label + \")\"}))\n    |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "RAM",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "Telegraf diskio reads and writes per second, per whole disk (partitions excluded). On sov-hetzner-6: nvme1n1 = /mnt/rollup, nvme2n1 = /mnt/da, nvme0n1 = OS. Ignores agg_func.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "iops"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 0,
+          "y": 67
+        },
+        "id": 13,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nevery = if int(v: ${agg_interval}) < int(v: 30s) then 30s else ${agg_interval}\nagg = (tables=<-) => tables |> aggregateWindow(every: every, fn: last, createEmpty: false) |> derivative(unit: 1s, nonNegative: true)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"diskio\" and (r._field == \"reads\" or r._field == \"writes\") and r.name =~ /^(nvme[0-9]+n[0-9]+|sd[a-z]+|vd[a-z]+|md[0-9]+)$/)\n    |> agg()\n    |> group(columns: [\"name\", \"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: r.name + \" \" + r._field + \" (\" + label + \")\"}))\n    |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Disk IOPS",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "description": "Telegraf diskio read_bytes and write_bytes per second, per whole disk (partitions excluded). On sov-hetzner-6: nvme1n1 = /mnt/rollup, nvme2n1 = /mnt/da, nvme0n1 = OS. Ignores agg_func.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "Bps"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* \\(B .*\\)$"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "dash": [
+                      10,
+                      10
+                    ],
+                    "fill": "dash"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 11,
+          "w": 12,
+          "x": 12,
+          "y": 67
+        },
+        "id": 14,
+        "options": {
+          "legend": {
+            "calcs": [
+              "mean",
+              "p50",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "sortBy": "Name"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "origin = 2000-01-01T00:00:00Z\nstartOf = (name) => (from(bucket: \"${bucket}\") |> range(start: -90d) |> filter(fn: (r) => r._measurement == \"soak_run\" and r.run == name) |> last() |> findRecord(fn: (key) => true, idx: 0))._time\nevery = if int(v: ${agg_interval}) < int(v: 30s) then 30s else ${agg_interval}\nagg = (tables=<-) => tables |> aggregateWindow(every: every, fn: last, createEmpty: false) |> derivative(unit: 1s, nonNegative: true)\nrun = (name, label) => {\n  off = int(v: startOf(name: name)) - int(v: origin)\n  return from(bucket: \"${bucket}\")\n    |> range(start: time(v: int(v: v.timeRangeStart) + off), stop: time(v: int(v: v.timeRangeStop) + off))\n    |> filter(fn: (r) => r.host == \"${host}\" and r._measurement == \"diskio\" and (r._field == \"read_bytes\" or r._field == \"write_bytes\") and r.name =~ /^(nvme[0-9]+n[0-9]+|sd[a-z]+|vd[a-z]+|md[0-9]+)$/)\n    |> agg()\n    |> group(columns: [\"name\", \"_field\"])\n    |> timeShift(duration: duration(v: -off))\n    |> map(fn: (r) => ({r with _field: r.name + \" \" + r._field + \" (\" + label + \")\"}))\n    |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n}\nunion(tables: [run(name: \"${run_a}\", label: \"A ${run_a}\"), run(name: \"${run_b}\", label: \"B ${run_b}\")]) |> group(columns: [\"_field\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Disk throughput",
+        "type": "timeseries"
+      }
+    ],
+    "refresh": "",
+    "schemaVersion": 39,
+    "tags": [
+      "influxdb",
+      "sovereign",
+      "soak"
+    ],
+    "templating": {
+      "list": [
+        {
+          "current": {
+            "text": "sov-dev",
+            "value": "sov-dev"
+          },
+          "name": "bucket",
+          "query": "sov-dev",
+          "type": "textbox"
+        },
+        {
+          "current": {
+            "text": "sov-hetzner-6",
+            "value": "sov-hetzner-6"
+          },
+          "name": "host",
+          "query": "sov-hetzner-6",
+          "type": "textbox"
+        },
+        {
+          "current": {
+            "text": "dev",
+            "value": "dev"
+          },
+          "datasource": {
+            "type": "influxdb",
+            "uid": "febnee4svq96of"
+          },
+          "definition": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"${bucket}\", tag: \"run\", predicate: (r) => r._measurement == \"soak_run\", start: -90d)",
+          "label": "Run A (solid)",
+          "name": "run_a",
+          "options": [],
+          "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"${bucket}\", tag: \"run\", predicate: (r) => r._measurement == \"soak_run\", start: -90d)",
+          "refresh": 1,
+          "sort": 0,
+          "type": "query"
+        },
+        {
+          "current": {
+            "text": "c1",
+            "value": "c1"
+          },
+          "datasource": {
+            "type": "influxdb",
+            "uid": "febnee4svq96of"
+          },
+          "definition": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"${bucket}\", tag: \"run\", predicate: (r) => r._measurement == \"soak_run\", start: -90d)",
+          "label": "Run B (dashed)",
+          "name": "run_b",
+          "options": [],
+          "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"${bucket}\", tag: \"run\", predicate: (r) => r._measurement == \"soak_run\", start: -90d)",
+          "refresh": 1,
+          "sort": 0,
+          "type": "query"
+        },
+        {
+          "current": {
+            "text": "mean",
+            "value": "mean"
+          },
+          "label": "agg",
+          "name": "agg_func",
+          "options": [],
+          "query": "mean,median,p90,p99,max",
+          "type": "custom"
+        },
+        {
+          "current": {
+            "text": "1m",
+            "value": "1m"
+          },
+          "label": "interval",
+          "name": "agg_interval",
+          "options": [],
+          "query": "10s,30s,1m,5m",
+          "type": "custom"
+        }
+      ]
+    },
+    "time": {
+      "from": "2000-01-01T00:00:00.000Z",
+      "to": "2000-01-01T00:43:00.000Z"
+    },
+    "timezone": "utc",
+    "title": "Soak Run Comparison",
+    "uid": "cg4kolnzjer5sd",
+    "version": 7
+  },
+  "meta": {
+    "annotationsPermissions": {
+      "dashboard": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      },
+      "organization": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      }
+    },
+    "canAdmin": false,
+    "canDelete": false,
+    "canEdit": false,
+    "canSave": false,
+    "canStar": true,
+    "created": "2026-11-17T12:45:35Z",
+    "createdBy": "ClaudeNikolaiView",
+    "expires": "0001-01-01T00:00:00Z",
+    "folderId": 18,
+    "folderTitle": "Sovereign Rollups",
+    "folderUid": "df6kjxqpvxvcwb",
+    "folderUrl": "/dashboards/f/df6kjxqpvxvcwb/sovereign-rollups",
+    "hasAcl": false,
+    "isFolder": false,
+    "provisioned": false,
+    "provisionedExternalId": "",
+    "slug": "soak-run-comparison",
+    "type": "db",
+    "updated": "2026-11-25T11:59:17Z",
+    "updatedBy": "ClaudeNikolaiView",
+    "url": "/d/cg4kolnzjer5sd/soak-run-comparison",
+    "version": 7
+  }
+}

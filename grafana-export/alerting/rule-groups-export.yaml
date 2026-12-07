@@ -1,0 +1,1717 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: Default 1m
+      folder: Sovereign Infra
+      interval: 1m
+      rules:
+        - uid: ffc4ubvrod8g0c
+          title: Low Free Disk Space on root
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: "from(bucket: \"sov-dev\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => \n    r._measurement == \"disk\" and\n    r._field == \"used_percent\" and\n    r.path == \"/\" and\n    r.environment == \"sov-infra\"\n  )\n  |> drop(columns: [\"label\", \"mode\", \"device\", \"fstype\"])\n  |> last()"
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 85
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 3m
+          annotations:
+            Dashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ $labels.host }}
+            description: |-
+                Host: {{ index $labels "host" }}
+                Environment: {{ index $labels "environment" }}
+                {{ if index $labels "deployment_name" }}
+                Deployment: {{ index $labels "deployment_name" }}
+                {{ end }}
+                Partition: {{ index $labels "path" }}
+                Used: {{ printf "%.1f" $values.B.Value }}%
+            summary: Low disk space on {{ $labels.host }}  at "{{ index $labels "deployment_name" }}" ({{ index $labels "path" }})
+          labels:
+            alerttype: disk
+            severity: warning
+          isPaused: false
+          notification_settings:
+            receiver: PagerDuty (Warning)
+    - orgId: 1
+      name: Normal Evaluation
+      folder: Sovereign Rollups
+      interval: 1m
+      rules:
+        - uid: df75qkikexddsa
+          title: EVM tx success rate is low — Relay Mainnet
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                datasource:
+                    type: influxdb
+                    uid: febnee4svq96of
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    from(bucket: "sov-dev")
+                      |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+                      |> filter(fn: (r) => r._measurement == "sov_rollup_rpc_handlers" and r._field == "processing_time_us" and r.deployment_name == "relay-mainnet-01" and (r.request_name == "realtime_sendRawTransaction" or r.request_name == "eth_sendRawTransaction" or r.request_name == "eth_sendRawTransactionSync") and (r.status == "0" or r.status == "-32000" or r.status == "-32003"))
+                      |> group(columns: ["deployment_name", "host"])
+                      |> reduce(fn: (r, accumulator) => ({_time: r._time, successes: accumulator.successes + (if r.status == "0" then 1 else 0), total: accumulator.total + 1}), identity: {_time: time(v: 0), successes: 0, total: 0})
+                      |> map(fn: (r) => ({_time: r._time, deployment_name: r.deployment_name, host: r.host, _value: float(v: r.successes + 1) / float(v: r.total + 1)}))
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.8
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: felyiwu9uwao0d
+          panelId: 70
+          noDataState: OK
+          execErrState: Error
+          for: 3m
+          annotations:
+            __dashboardUid__: felyiwu9uwao0d
+            __panelId__: "70"
+            description: |-
+                Deployment: {{ $labels.deployment_name }}
+                Host: {{ $labels.host }}
+                Success rate (well-formed requests): {{ $values.B.Value }}
+                Threshold: 0.80
+
+                Failures counted = JSON-RPC -32000 (server error) and -32003 (tx rejected). -32602 (invalid params) is excluded as a client-side error.
+
+                Please check that the rollup is accepting EVM transactions correctly.
+            summary: EVM tx success rate low on {{ $labels.deployment_name }} ({{ $labels.host }})
+          labels:
+            deployment_name: relay-mainnet-01
+            severity: critical
+          isPaused: false
+        - uid: relay-devnet-evm-tx-success
+          title: EVM tx success rate is low — Relay Devnet
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                datasource:
+                    type: influxdb
+                    uid: febnee4svq96of
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    from(bucket: "sov-dev")
+                      |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+                      |> filter(fn: (r) => r._measurement == "sov_rollup_rpc_handlers" and r._field == "processing_time_us" and r.deployment_name == "relay-devnet-01" and (r.request_name == "realtime_sendRawTransaction" or r.request_name == "eth_sendRawTransaction" or r.request_name == "eth_sendRawTransactionSync") and (r.status == "0" or r.status == "-32000" or r.status == "-32003"))
+                      |> group(columns: ["deployment_name", "host"])
+                      |> reduce(fn: (r, accumulator) => ({_time: r._time, successes: accumulator.successes + (if r.status == "0" then 1 else 0), total: accumulator.total + 1}), identity: {_time: time(v: 0), successes: 0, total: 0})
+                      |> map(fn: (r) => ({_time: r._time, deployment_name: r.deployment_name, host: r.host, _value: float(v: r.successes + 1) / float(v: r.total + 1)}))
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.8
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: felyiwu9uwao0d
+          panelId: 70
+          noDataState: OK
+          execErrState: Error
+          for: 3m
+          annotations:
+            __dashboardUid__: felyiwu9uwao0d
+            __panelId__: "70"
+            description: |-
+                Deployment: {{ $labels.deployment_name }}
+                Host: {{ $labels.host }}
+                Success rate (well-formed requests): {{ $values.B.Value }}
+                Threshold: 0.80
+
+                Failures counted = JSON-RPC -32000 (server error) and -32003 (tx rejected). -32602 (invalid params) is excluded as a client-side error.
+
+                Please check that the rollup is accepting EVM transactions correctly.
+            summary: EVM tx success rate low on {{ $labels.deployment_name }} ({{ $labels.host }})
+          labels:
+            deployment_name: relay-devnet-01
+            severity: critical
+          isPaused: true
+        - uid: cf6kkf7oq0tmob
+          title: Low Free Disk Space on root
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                datasource:
+                    type: influxdb
+                    uid: febnee4svq96of
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: "from(bucket: \"sov-dev\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => \n    r._measurement == \"disk\" and\n    r._field == \"used_percent\" and\n    r.path == \"/\" and\n    (r.deployment_name == \"relay-mainnet-01\" or r.deployment_name == \"relay-devnet-01\")\n  )\n  |> drop(columns: [\"label\", \"mode\", \"device\", \"fstype\"])\n  |> last()"
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 80
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 3m
+          annotations:
+            Dashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ $labels.host }}
+            description: |-
+                Host: {{ index $labels "host" }}
+                Environment: {{ index $labels "environment" }}
+                {{ if index $labels "deployment_name" }}
+                Deployment: {{ index $labels "deployment_name" }}
+                {{ end }}
+                Partition: {{ index $labels "path" }}
+                Used: {{ $values.B.Value }}%
+            summary: Low disk space on {{ $labels.host }}  at "{{ index $labels "deployment_name" }}" ({{ index $labels "path" }})
+          labels:
+            alerttype: disk
+            severity: warning
+          isPaused: false
+        - uid: cf6krtkvcevpcc
+          title: Low Free Disk Space on rollup data parition
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                datasource:
+                    type: influxdb
+                    uid: febnee4svq96of
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: "from(bucket: \"sov-dev\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => \n    r._measurement == \"disk\" and\n    r._field == \"used_percent\" and\n    (r.path =~ /rollup/ or r.path =~ /state/) and\n    (r.deployment_name == \"relay-mainnet-01\" or r.deployment_name == \"relay-devnet-01\")\n  )\n  |> drop(columns: [\"label\", \"mode\", \"device\", \"fstype\"])\n  |> last()"
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 92
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: sov-host-metrics
+          panelId: 65090
+          noDataState: NoData
+          execErrState: Error
+          for: 3m
+          annotations:
+            __dashboardUid__: sov-host-metrics
+            __panelId__: "65090"
+            Deployment: '{{ $labels.deployment_name }}'
+            Host: '{{ $labels.host }}'
+            description: |-
+                Host: {{ index $labels "host" }}
+                Environment: {{ index $labels "environment" }}
+                {{ if index $labels "deployment_name" }}
+                Deployment: {{ index $labels "deployment_name" }}
+                {{ end }}
+                Partition: {{ index $labels "path" }}
+                Used: {{ $values.B.Value }}%
+            summary: Low disk space on {{ index $labels "host" }} at {{ index $labels "deployment_name" }} ({{ index $labels "path" }})
+          labels:
+            alerttype: disk
+            severity: warning
+          isPaused: false
+        - uid: ff6ktllx296o0e
+          title: NOMT Bucket Occupancy is High
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    from(bucket:  "sov-dev")
+                      |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+                      |> filter(fn: (r) => r["_measurement"] == "sov_nomt_db_stats")
+                      |> filter(fn: (r) => (r.deployment_name == "relay-mainnet-01" or r.deployment_name == "relay-devnet-01") and (r._field == "ht_occupied" or r._field == "ht_capacity") )
+                      |> last()
+                      |> pivot(rowKey: ["_time", "host"], columnKey: ["_field"], valueColumn: "_value")
+                      |> map(fn: (r) => ({r with _value: float(v: r.ht_occupied) / float(v: r.ht_capacity)}))
+                      |> drop(columns: ["ht_occupied", "ht_capacity"])
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.8
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: felyiwu9uwao0d
+          panelId: 78
+          noDataState: KeepLast
+          execErrState: Error
+          for: 3m
+          annotations:
+            __dashboardUid__: felyiwu9uwao0d
+            __panelId__: "78"
+            description: "Host: {{ index $labels \"host\" }}\nDatabase: {{ index $labels \"db\" }}\nEnvironment: {{ index $labels \"environment\" }}\n{{ if index $labels \"deployment_name\" }}\nDeployment: {{ index $labels \"deployment_name\" }}\n{{ end }}\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels \"host\" }}"
+            summary: NOMT DB high hash table usage on {{ index $labels "host" }} at {{ index $labels "deployment_name" }}
+          labels:
+            severity: critical
+          isPaused: false
+        - uid: ff6vwslcrq0hse
+          title: Sequencer External Check
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    from(bucket: "sov-dev")
+                      |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+                      |> filter(fn: (r) =>
+                        r._measurement == "http_response" and
+                        r.target == "sovereign-important-tesnets" and
+                        r._field == "result_code"
+                      )
+                      |> map(fn: (r) => ({r with _value: if r._value == 0 then 0 else 1}))
+                      |> group(columns: ["server", "deployment_name", "target_host", "host"])
+                      |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)
+                      |> group(columns: ["server", "deployment_name", "target_host"])
+                      |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)
+                      |> keep(columns: ["_time", "server", "deployment_name", "target_host", "_value"])
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: avg
+                      type: query
+                datasource:
+                    name: Expression
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.5
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: avg
+                      type: query
+                datasource:
+                    name: Expression
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 3m
+          annotations:
+            dashboard_url: /d/felyiwu9uwao0d/sovereign-rollup-node-dashboard?orgId=1&from=now-30m&to=now&timezone=utc&var-agg_func=p99
+            description: |-
+                Status code: {{ index $labels "status_code" }}
+                Host: {{  $labels.server }}
+                ----
+                Deployment: {{ index $labels "deployment_name" }}
+                Code: {{ $values.B.Value }}
+            summary: External check on {{  $labels.server }} failed
+          labels:
+            severity: critical
+          isPaused: false
+        - uid: af6wnhg9p3vnke
+          title: Tx Success Rate is too Low
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: "\nimport \"join\"\n\nraw = from(bucket:  \"sov-dev\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"sov_rollup_rpc_handlers\" and r.target == \"sovereign-important-tesnets\" and (r.request_name == \"realtime_sendRawTransaction\" or r.request_name == \"eth_sendRawTransaction\" or r.request_name == \"eth_sendRawTransactionSync\"))\n  |> map(fn: (r) => ({ r with is_success: (r.status == \"0\")}))\n\nsuccess_count = raw\n  |> group(columns: [\"host\"])\n  |> filter(fn: (r) => r[\"is_success\"], onEmpty: \"keep\")\n  |> count()\n\n\nfailure_count = raw\n  |> group(columns: [\"host\"])\n  |> filter(fn: (r) => (r[\"is_success\"] == false), onEmpty: \"keep\")\n  |> count()\n\n\ntotal = join.inner(\n    left: success_count,\n    right: failure_count,\n    on: (l, r) => l.host == r.host,\n    as: (l, r) => ({l with successes: l._value, failures: r._value}),\n)\n// Use succeses + 1 / total + 1 to prevent alerting on no data\ntotal \n  |> map(fn: (r) => ({r with _value: (float(v: r.successes + 1) / float(v: (r.successes + r.failures + 1)))}))\n\n"
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.2
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: felyiwu9uwao0d
+          panelId: 78
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            __dashboardUid__: felyiwu9uwao0d
+            __panelId__: "78"
+            description: |-
+                Host: {{ index $labels "host" }}
+                Environment: {{ index $labels "environment" }}
+                {{ if index $labels "deployment_name" }}
+                Deployment: {{ index $labels "deployment_name" }}
+                {{ end }}
+
+                Please check that the rollup is accepting EVM transactions correctly
+
+                Dashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels "host" }}
+            summary: Low success rate on {{ index $labels "host" }} at {{ index $labels "deployment_name" }}
+          labels:
+            severity: critical
+          isPaused: true
+        - uid: ff9gfp1fosruof
+          title: Celestia Balance is Low
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                datasource:
+                    type: influxdb
+                    uid: febnee4svq96of
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: "from(bucket: \"sov-dev\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => \n    (r.deployment_name == \"relay-mainnet-01\" or r.deployment_name == \"relay-devnet-01\")\n    and r._measurement == \"sov_celestia_adapter_periodic_data\" \n    and r._field == \"balance\"\n  )\n  |> map(fn: (r) => ({r with _value: float(v: r._value) / 1000000.0}))\n  |> last()"
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 500
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 3m
+          annotations:
+            Dashboard: http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?var-agg_interval=$__auto&var-host={{ $labels.host }}
+            description: |-
+                Host: {{ index $labels "host" }}
+                Environment: {{ index $labels "environment" }}
+
+                Current Balance: Current: {{ printf "%.2f" $values.B.Value }} TIA
+                Threshold: 500 TIA
+            runbook_url: https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe
+            summary: 'Low Celestia TIA Balance {{ $labels.host }} at "{{ index $labels "deployment_name" }}" - Current: {{ printf "%.2f" $values.B.Value }} TIA'
+          labels:
+            severity: critical
+          isPaused: false
+        - uid: dfefbx7gzg83kd
+          title: Number of In-Flight Blobs is Too High
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    from(bucket:  "sov-dev")
+                      |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+                      |> filter(fn: (r) =>
+                        r._measurement == "sov_rollup_num_of_in_flight_blobs"
+                        and (r.deployment_name == "relay-mainnet-01" or r.deployment_name == "relay-devnet-01")
+                        and r._field == "num_of_in_flight_batch_blobs"
+                      )
+                      |> last()
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: max
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: max
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 8
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: felyiwu9uwao0d
+          panelId: 72
+          noDataState: KeepLast
+          execErrState: Error
+          annotations:
+            __dashboardUid__: felyiwu9uwao0d
+            __panelId__: "72"
+            description: |-
+                Host: {{ index $labels "host" }}
+                Environment: {{ index $labels "environment" }}
+
+                This likely indicates an issue with Celestia Node responsiveness.
+                Dashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels "host" }}
+            runbook_url: https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe
+            summary: Number of in-flight blobs is too high {{ index $labels "host" }} at {{ index $labels "deployment_name" }}
+          labels:
+            severity: critical
+          isPaused: false
+        - uid: ffefcfmml03r4b
+          title: Celestia API Blob Count is below .60
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    from(bucket: "sov-dev")
+                      |> range(start: v.timeRangeStart, stop:v.timeRangeStop)
+                      |> filter(fn: (r) =>
+                        (r.deployment_name == "relay-mainnet-01" or r.deployment_name == "relay-devnet-01") and
+                        r._measurement == "sov_rollup_runner_counts" and r._field == "batches_c"
+                      )
+                      |> map(fn: (r) => ({
+                        r with _value: float(v: r._value) * 100.0
+                      }))
+                      |> aggregateWindow(every: 30s, fn: mean, createEmpty: false)
+                      |> movingAverage(n: 5)
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 60
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: KeepLast
+          execErrState: Error
+          for: 2m
+          annotations:
+            dashboard_url: http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?orgId=1&from=now-30m&to=now&var-host={{ index $labels "host" }}&var-agg_func=p99
+            description: |-
+                The rate of Celestia blocks including a rollup blob is below 60%. This may indicate a celestia node issue, or an actual outage. You can check the Celestia status here: https://status.celestia.org/ and here https://status.quicknode.com/
+
+                Host: {{ index $labels "host" }}
+                Environment: {{ index $labels "environment" }}
+
+                This likely indicates an issue with Celestia Node responsiveness.
+            runbook_url: https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe
+            summary: |-
+                Celestia Blobs aren't Landing on DA Frequently
+                {{ index $labels "host" }} at {{ index $labels "deployment_name" }}
+          labels:
+            severity: critical
+          isPaused: false
+        - uid: afefxh8u400sgf
+          title: Relay Node Logging Errors
+          condition: C
+          data:
+            - refId: A
+              queryType: instant
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: del27k3a8i328f
+              model:
+                datasource:
+                    type: loki
+                    uid: del27k3a8i328f
+                editorMode: code
+                expr: 'sum by (host, deployment_name) (count_over_time({deployment_name=~"relay-mainnet-01|relay-devnet-01", level="ERROR"} != "503 Service Unavailable" != "relayer not selected and no default one" != "oracle gas not set for domain" != "Status code: 500 Internal Server Error" != `Error serializing response: Error(\"Memory capacity exceeded\", line: 0, column: 0)` != "Status code: 501 Not Implemented" [15m]))'
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                queryType: instant
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: gte
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: felyiwu9uwao0d
+          panelId: 10
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            __dashboardUid__: felyiwu9uwao0d
+            __panelId__: "10"
+            description: |-
+                Host: {{ index $labels "host" }}
+                Deployment: {{ index $labels "deployment_name" }}
+                Dashboard: http://grafana.sov-obs.xyz:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels "host" }}
+            runbook_url: https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe
+            summary: |-
+                Relay node is logging errors on {{ index $labels "deployment_name" }}; please triage.
+
+                {{ index $labels "host" }} at {{ index $labels "deployment_name" }}
+          labels:
+            severity: critical
+          isPaused: false
+        - uid: afn7m4ofglj40b
+          title: Cluster Service is down
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    import "array"
+
+                    baseline = array.from(rows: [{deployment_name: "relay-mainnet-01"}, {deployment_name: "relay-devnet-01"}])
+                      |> map(fn: (r) => ({ deployment_name: r.deployment_name, _time: 1970-01-01T00:00:00Z, _value: 0.0 }))
+
+                    actual = from(bucket: "sov-dev")
+                      |> range(start: -15m)
+                      |> filter(fn: (r) => r["_measurement"] == "sov_proxy_cluster_update")
+                      |> filter(fn: (r) => r.environment == "sov-aws-dev")
+                      |> filter(fn: (r) => r.deployment_name == "relay-mainnet-01" or r.deployment_name == "relay-devnet-01")
+                      |> filter(fn: (r) => r["_field"] == "cluster_changed")
+                      |> map(fn: (r) => ({ deployment_name: r.deployment_name, _time: r._time, _value: 0.0 }))
+
+                    union(tables: [baseline, actual])
+                      |> group(columns: ["deployment_name"])
+                      |> map(fn: (r) => ({ r with _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0 }))
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: min
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: min
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 120
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: jawhiqweuh2
+          panelId: 89
+          noDataState: Alerting
+          execErrState: Error
+          annotations:
+            __dashboardUid__: jawhiqweuh2
+            __panelId__: "89"
+            description: |-
+                Deployment: {{ index $labels "deployment_name" }}
+                The cluster service has not written a cluster_changed heartbeat in over 2 minutes; it may be down or unable to reach InfluxDB.
+
+                Dashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux
+            runbook_url: https://www.notion.so/sovlabs/Cluster-service-36b47ef6566b80faa8f0c2a910e98474
+            summary: '{{ index $labels "deployment_name" }} cluster service is down - no heartbeat for over 2 minutes'
+          labels:
+            severity: critical
+          isPaused: false
+        - uid: cfn7omakh181sb
+          title: Cluster changed
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                datasource:
+                    type: influxdb
+                    uid: febnee4svq96of
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    from(bucket: "sov-dev")
+                      |> range(start: -1m)
+                      |> filter(fn: (r) => r["_measurement"] == "sov_proxy_cluster_update")
+                      |> filter(fn: (r) => r.deployment_name == "relay-mainnet-01" or r.deployment_name == "relay-devnet-01")
+                      |> filter(fn: (r) => r["_field"] == "cluster_changed")
+                      |> map(fn: (r) => ({ r with _value: if r._value then 1.0 else 0.0 }))
+                      |> sum()
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: jawhiqweuh2
+          panelId: 89
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            __dashboardUid__: jawhiqweuh2
+            __panelId__: "89"
+            description: |-
+                Host: {{ index $labels "host" }}
+                Database: {{ index $labels "db" }}
+                Environment: {{ index $labels "environment" }}
+                {{ if index $labels "deployment_name" }}
+                Deployment: {{ index $labels "deployment_name" }}
+                {{ end }}
+
+                Dashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels "host" }}
+            summary: The cluster has changed. This is not an error, but it requires acknowledgment that the cluster is healthy after the failover. {{ index $labels "host" }} at {{ index $labels "deployment_name" }}
+          labels:
+            severity: warning
+          isPaused: false
+        - uid: relay-backup-snapshots
+          title: Relay backup snapshots missing or unhealthy
+          condition: C
+          data:
+            - refId: A
+              queryType: instant
+              relativeTimeRange:
+                from: 7200
+                to: 0
+              datasourceUid: del27k3a8i328f
+              model:
+                datasource:
+                    type: loki
+                    uid: del27k3a8i328f
+                editorMode: code
+                expr: sum(count_over_time({job="rollup-snapshot", deployment_name="relay-mainnet-01"} |= "EBS snapshot initiated:" [2h])) or vector(0)
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                queryType: instant
+                refId: A
+            - refId: B
+              queryType: instant
+              relativeTimeRange:
+                from: 7200
+                to: 0
+              datasourceUid: del27k3a8i328f
+              model:
+                datasource:
+                    type: loki
+                    uid: del27k3a8i328f
+                editorMode: code
+                expr: 'sum(count_over_time({job="rollup-snapshot", deployment_name="relay-mainnet-01"} |= "WARNING: EBS snapshot health:" [2h])) or vector(0)'
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                queryType: instant
+                refId: B
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: $A == 0 || $B > 0
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: math
+          noDataState: Alerting
+          execErrState: Alerting
+          annotations:
+            description: |-
+                No snapshot initiation was logged for two hours, or the hourly script reported a failed/stalled snapshot or status-check failure.
+                Snapshot initiations in last 2h: {{ $values.A.Value }}
+                Snapshot health warnings in last 2h: {{ $values.B.Value }}
+                Check the backup node, cron, /mnt/logs/rollup-snapshot.log, and EBS snapshot states. A pending snapshot older than three hours warns unless a newer backup has completed.
+                Loki: {job="rollup-snapshot", deployment_name="relay-mainnet-01"}
+            summary: Relay Mainnet backups missing or unhealthy
+          labels:
+            alerttype: backup
+            deployment_name: relay-mainnet-01
+            severity: warning
+          isPaused: true
+        - uid: relay-devnet-backup-snapshots
+          title: Relay Devnet backup snapshots missing or unhealthy
+          condition: C
+          data:
+            - refId: A
+              queryType: instant
+              relativeTimeRange:
+                from: 7200
+                to: 0
+              datasourceUid: del27k3a8i328f
+              model:
+                datasource:
+                    type: loki
+                    uid: del27k3a8i328f
+                editorMode: code
+                expr: sum(count_over_time({job="rollup-snapshot", deployment_name="relay-devnet-01"} |= "EBS snapshot initiated:" [2h])) or vector(0)
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                queryType: instant
+                refId: A
+            - refId: B
+              queryType: instant
+              relativeTimeRange:
+                from: 7200
+                to: 0
+              datasourceUid: del27k3a8i328f
+              model:
+                datasource:
+                    type: loki
+                    uid: del27k3a8i328f
+                editorMode: code
+                expr: 'sum(count_over_time({job="rollup-snapshot", deployment_name="relay-devnet-01"} |= "WARNING: EBS snapshot health:" [2h])) or vector(0)'
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                queryType: instant
+                refId: B
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: $A == 0 || $B > 0
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: math
+          noDataState: Alerting
+          execErrState: Alerting
+          annotations:
+            description: |-
+                No snapshot initiation was logged for two hours, or the hourly script reported a failed/stalled snapshot or status-check failure.
+                Snapshot initiations in last 2h: {{ $values.A.Value }}
+                Snapshot health warnings in last 2h: {{ $values.B.Value }}
+                Check the backup node, cron, /mnt/logs/rollup-snapshot.log, and EBS snapshot states. A pending snapshot older than three hours warns unless a newer backup has completed.
+                Loki: {job="rollup-snapshot", deployment_name="relay-devnet-01"}
+            summary: Relay Devnet backups missing or unhealthy
+          labels:
+            alerttype: backup
+            deployment_name: relay-devnet-01
+            severity: warning
+          isPaused: false
+        - uid: bfqkum2idfoqob
+          title: Disk Will Fill < 48h (predictive PoC) — rollup partition
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 86400
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                datasource:
+                    type: influxdb
+                    uid: febnee4svq96of
+                intervalMs: 60000
+                maxDataPoints: 1000
+                query: |4
+                    import "date"
+                    import "join"
+
+                    predictionStart = date.sub(d: 24h, from: now())
+
+                    history = from(bucket: "sov-dev")
+                      |> range(start: -30h)
+                      |> filter(fn: (r) =>
+                        r._measurement == "disk" and
+                        r._field == "used_percent" and
+                        (r.path =~ /rollup/ or r.path =~ /state/) and
+                        (r.deployment_name == "relay-mainnet-01" or
+                         r.deployment_name == "relay-devnet-01")
+                      )
+                      |> group(columns: ["host", "path"])
+
+                    // Latest below-5% timestamp + 6h, in nanoseconds.
+                    // Zero means no below-5% reading in the lookback.
+                    cutoffs = history
+                      |> reduce(
+                        identity: {cutoff_ns: 0},
+                        fn: (r, accumulator) => ({
+                          cutoff_ns:
+                            if r._value < 5.0 and
+                               int(v: r._time) + 21600000000000 > accumulator.cutoff_ns
+                            then int(v: r._time) + 21600000000000
+                            else accumulator.cutoff_ns
+                        }),
+                      )
+
+                    // Exclude restore samples before averaging.
+                    base = join.inner(
+                      left: history,
+                      right: cutoffs,
+                      on: (l, r) => l.host == r.host and l.path == r.path,
+                      as: (l, r) => ({l with cutoff_ns: r.cutoff_ns}),
+                    )
+                      |> filter(fn: (r) =>
+                        r._time >= predictionStart and
+                        int(v: r._time) >= r.cutoff_ns
+                      )
+                      |> aggregateWindow(every: 30m, fn: mean, createEmpty: false)
+                      |> group(columns: ["host", "path"])
+                      |> sort(columns: ["_time"])
+
+                    firstv = base |> first()
+                    lastv = base |> last()
+
+                    join.inner(
+                      left: firstv,
+                      right: lastv,
+                      on: (l, r) => l.host == r.host and l.path == r.path,
+                      as: (l, r) => ({
+                        host: l.host,
+                        path: l.path,
+                        v0: l._value,
+                        v1: r._value,
+                        t0: l._time,
+                        t1: r._time
+                      }),
+                    )
+                      |> map(fn: (r) => {
+                        hours = float(v: int(v: r.t1) - int(v: r.t0)) / 3600000000000.0
+                        slope = if hours >= 1.0 then (r.v1 - r.v0) / hours else 0.0
+
+                        return {
+                          host: r.host,
+                          path: r.path,
+                          _time: r.t1,
+                          _value:
+                            if hours >= 1.0 and slope > 0.0 and r.v1 < 99.0
+                            then (99.0 - r.v1) / slope
+                            else 1000000.0
+                        }
+                      })
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 48
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: OK
+          for: 1h
+          annotations:
+            description: |-
+                PROTOTYPE — non-paging (Slack only). Projects when the rollup data partition reaches 99% used (1% free) from the net fill rate over the last 24h.
+
+                Host: {{ index $labels "host" }}
+                Partition: {{ index $labels "path" }}
+                Projected hours to full: {{ printf "%.0f" $values.B.Value }}
+
+                Proof-of-concept for predictive disk alerting; a production version would route to PagerDuty (Error). Linear extrapolation over 24h — sanity-check the disk trend before acting.
+            summary: 'PREDICTIVE PoC (non-paging): {{ index $labels "host" }} rollup partition projected to reach 99% used (1% free) in {{ printf "%.0f" $values.B.Value }}h'
+          labels:
+            alerttype: predictive
+          isPaused: false
+          notification_settings:
+            receiver: Sovereign Slack
+    - orgId: 1
+      name: Hyperlane Evaluation
+      folder: Hyperlane
+      interval: 5m
+      rules:
+        - uid: efo0whmugvqiof
+          title: Hyperlane Agent Liveness
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    from(bucket: "sov-dev")
+                      |> range(start: -30m)
+                      |> filter(fn: (r) => r._field == "hyperlane_contract_sync_liveness")
+                      |> filter(fn: (r) => r.task == "cursor_task")
+                      |> group(columns: ["agent", "agent_id", "chain", "data_type"])
+                      |> last()
+                      |> map(fn: (r) => ({r with _value: float(v: uint(v: now())) / 1000000000.0 - r._value}))
+                      |> group(columns: ["agent", "agent_id", "chain"])
+                      |> max()
+                      |> keep(columns: ["_time", "_value", "agent", "agent_id", "chain"])
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 300
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        type: last
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: Alerting
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: Agent '{{ $labels.agent_id }}' (chain {{ $labels.chain }}) has stalled — no indexing activity for {{ $values.B }}s.
+            summary: 'Agent down: {{ $labels.agent_id }}'
+          isPaused: true
+          notification_settings:
+            receiver: Sovereign Slack
+        - uid: ffa65kvo6aewwf
+          title: Low Relayer Wallet Balance
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                intervalMs: 1000
+                maxDataPoints: 43200
+                query: |-
+                    from(bucket: "sov-dev")
+                      |> range(start: -10m)
+                      |> filter(fn: (r) => r._field == "hyperlane_wallet_balance")
+                      |> filter(fn: (r) => r.agent == "relayer")
+                      |> filter(fn: (r) => r.token_name == "Native")
+                      |> filter(fn: (r) => r.chain == "ethereum" or r.chain == "relay")
+                      |> group(columns: ["chain", "wallet_address"])
+                      |> last()
+                      |> keep(columns: ["_time", "_value", "chain", "wallet_address"])
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.003
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: hyperlane-relayer-flux
+          panelId: 9
+          noDataState: Alerting
+          execErrState: Error
+          annotations:
+            __dashboardUid__: hyperlane-relayer-flux
+            __panelId__: "9"
+            description: |-
+                The relayer wallet balance on the {{ $labels.chain }} chain has dropped below the threshold.
+
+                  Current Balance: {{ $values.B }}
+                  Threshold: 0.003
+                  Wallet Address: {{ $labels.wallet_address }}
+            summary: 'Low Relayer Balance Alert: {{ $labels.chain }}'
+          isPaused: true
+          notification_settings:
+            receiver: Sovereign Slack
+    - orgId: 1
+      name: 1m
+      folder: Sovereign
+      interval: 1m
+      rules:
+        - uid: bfd0m69yhi7lsa
+          title: SOV-DEV-BOX unique roots
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 1500
+                to: 0
+              datasourceUid: febnee4svq96of
+              model:
+                datasource:
+                    type: influxdb
+                    uid: febnee4svq96of
+                instant: false
+                intervalMs: 60000
+                maxDataPoints: 43200
+                query: |+
+                    from(bucket: "sov-dev")
+                      |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+                      |> filter(fn: (r) => r["host"] == "sov-dev-box" and r._measurement == "sov_proxy_root_hash_check")
+                      |> filter(fn: (r) => r._field == "slot_number" or r._field == "unique_state_roots")
+                      |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+                      |> keep(columns: ["slot_number", "unique_state_roots"])
+                      |> sort(columns: ["slot_number"])
+
+                range: true
+                refId: A
+            - refId: B
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - B
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: jawhiqweuh2
+          panelId: 82
+          noDataState: OK
+          execErrState: OK
+          annotations:
+            __dashboardUid__: jawhiqweuh2
+            __panelId__: "82"
+            description: Test sov-dev-box
+            summary: Test SOV-DEV-BOX
+          isPaused: true
+          notification_settings:
+            receiver: Sovereign Slack

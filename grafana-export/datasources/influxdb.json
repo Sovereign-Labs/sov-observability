@@ -1,0 +1,30 @@
+{
+  "access": "proxy",
+  "apiVersion": "",
+  "basicAuth": true,
+  "basicAuthUser": "",
+  "database": "",
+  "id": 1,
+  "isDefault": true,
+  "jsonData": {
+    "defaultBucket": "sov-dev",
+    "httpMode": "POST",
+    "maxSeries": 20000,
+    "organization": "Sovereign Labs",
+    "timeout": 240,
+    "version": "Flux"
+  },
+  "name": "influxdb",
+  "orgId": 1,
+  "readOnly": false,
+  "secureJsonFields": {
+    "token": true
+  },
+  "type": "influxdb",
+  "typeLogoUrl": "public/app/plugins/datasource/influxdb/img/influxdb_logo.svg",
+  "uid": "febnee4svq96of",
+  "url": "http://influxdb.sov-obs.xyz:8086",
+  "user": "",
+  "version": 7,
+  "withCredentials": false
+}

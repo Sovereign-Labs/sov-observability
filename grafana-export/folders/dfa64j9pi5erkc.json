@@ -1,0 +1,17 @@
+{
+  "canAdmin": false,
+  "canDelete": false,
+  "canEdit": false,
+  "canSave": false,
+  "created": "2026-01-14T18:42:42.924926989Z",
+  "createdBy": "Anonymous",
+  "hasAcl": false,
+  "id": 34,
+  "orgId": 1,
+  "title": "Hyperlane",
+  "uid": "dfa64j9pi5erkc",
+  "updated": "2026-01-14T18:42:42Z",
+  "updatedBy": "Anonymous",
+  "url": "/dashboards/f/dfa64j9pi5erkc/hyperlane",
+  "version": 1
+}

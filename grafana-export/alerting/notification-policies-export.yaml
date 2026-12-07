@@ -1,0 +1,38 @@
+apiVersion: 1
+policies:
+    - orgId: 1
+      receiver: Sovereign Slack
+      group_by:
+        - grafana_folder
+        - alertname
+      routes:
+        - receiver: PagerDuty Alerts (Critical)
+          object_matchers:
+            - - deployment_name
+              - =
+              - relay-mainnet-01
+          routes:
+            - receiver: PagerDuty (Warning)
+              object_matchers:
+                - - severity
+                  - =
+                  - warning
+        - receiver: Sovereign Slack
+          object_matchers:
+            - - deployment_name
+              - =
+              - relay-devnet-01
+          continue: true
+        - receiver: PagerDuty Relay Devnet
+          object_matchers:
+            - - deployment_name
+              - =
+              - relay-devnet-01
+        - receiver: PagerDuty Alerts (Critical)
+          object_matchers:
+            - - deployment_name
+              - =
+              - ""
+            - - grafana_folder
+              - =
+              - Sovereign Rollups

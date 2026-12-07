@@ -1,0 +1,88 @@
+[
+  {
+    "access": "proxy",
+    "basicAuth": true,
+    "database": "",
+    "id": 1,
+    "isDefault": true,
+    "jsonData": {
+      "defaultBucket": "sov-dev",
+      "httpMode": "POST",
+      "maxSeries": 20000,
+      "organization": "Sovereign Labs",
+      "timeout": 240,
+      "version": "Flux"
+    },
+    "name": "influxdb",
+    "orgId": 1,
+    "readOnly": false,
+    "type": "influxdb",
+    "typeLogoUrl": "public/app/plugins/datasource/influxdb/img/influxdb_logo.svg",
+    "typeName": "InfluxDB",
+    "uid": "febnee4svq96of",
+    "url": "http://influxdb.sov-obs.xyz:8086",
+    "user": ""
+  },
+  {
+    "access": "proxy",
+    "basicAuth": false,
+    "database": "",
+    "id": 14,
+    "isDefault": false,
+    "jsonData": {
+      "httpMode": "POST",
+      "organization": "Sovereign Labs",
+      "version": "Flux"
+    },
+    "name": "influxdb-2",
+    "orgId": 1,
+    "readOnly": false,
+    "type": "influxdb",
+    "typeLogoUrl": "public/app/plugins/datasource/influxdb/img/influxdb_logo.svg",
+    "typeName": "InfluxDB",
+    "uid": "ffj1ocvgjpslcf",
+    "url": "https://influxdb-2.sov-obs.xyz",
+    "user": ""
+  },
+  {
+    "access": "proxy",
+    "basicAuth": true,
+    "database": "",
+    "id": 6,
+    "isDefault": false,
+    "jsonData": {
+      "oauthPassThru": false
+    },
+    "name": "sov-loki",
+    "orgId": 1,
+    "readOnly": false,
+    "type": "loki",
+    "typeLogoUrl": "public/app/plugins/datasource/loki/img/loki_icon.svg",
+    "typeName": "Loki",
+    "uid": "del27k3a8i328f",
+    "url": "https://loki.sov-obs.xyz",
+    "user": ""
+  },
+  {
+    "access": "proxy",
+    "basicAuth": true,
+    "database": "",
+    "id": 8,
+    "isDefault": false,
+    "jsonData": {
+      "oauthPassThru": false,
+      "streamingEnabled": {
+        "search": false
+      }
+    },
+    "name": "sov-tempo",
+    "orgId": 1,
+    "readOnly": false,
+    "type": "tempo",
+    "typeLogoUrl": "public/app/plugins/datasource/tempo/img/tempo_logo.svg",
+    "typeName": "Tempo",
+    "uid": "cen52i8jle7swa",
+    "url": "https://tempo-api.sov-obs.xyz",
+    "user": ""
+  }
+]

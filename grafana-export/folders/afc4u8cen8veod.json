@@ -1,0 +1,17 @@
+{
+  "canAdmin": false,
+  "canDelete": false,
+  "canEdit": false,
+  "canSave": false,
+  "created": "2026-02-03T14:20:11.176553796Z",
+  "createdBy": "Anonymous",
+  "hasAcl": false,
+  "id": 37,
+  "orgId": 1,
+  "title": "Sovereign Infra",
+  "uid": "afc4u8cen8veod",
+  "updated": "2026-02-03T14:20:11Z",
+  "updatedBy": "Anonymous",
+  "url": "/dashboards/f/afc4u8cen8veod/sovereign-infra",
+  "version": 1
+}
