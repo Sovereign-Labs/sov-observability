@@ -17,16 +17,29 @@
   },
   "editable": true,
   "fiscalYearStartMonth": 0,
-  "graphTooltip": 0,
-  "id": 30,
+  "graphTooltip": 1,
+  "id": 49,
   "links": [],
   "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "panels": [],
+      "title": "Throughput",
+      "type": "row"
+    },
     {
       "datasource": {
         "type": "influxdb",
         "uid": "${DS}"
       },
-      "description": "Messages relayed by origin and destination chain. There shouldn't be abrupt changes, especially for a specific pair.",
+      "description": "Counter delta per resolution window. Counter resets (agent restarts) are handled by nonNegative difference.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -41,7 +54,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "bars",
-            "fillOpacity": 78,
+            "fillOpacity": 60,
             "gradientMode": "none",
             "hideFrom": {
               "legend": false,
@@ -55,11 +68,11 @@
             "scaleDistribution": {
               "type": "linear"
             },
-            "showPoints": "auto",
-            "spanNulls": false,
+            "showPoints": "never",
+            "spanNulls": true,
             "stacking": {
               "group": "A",
-              "mode": "normal"
+              "mode": "none"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -77,29 +90,32 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "short"
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
-        "w": 12,
+        "h": 8,
+        "w": 24,
         "x": 0,
-        "y": 0
+        "y": 1
       },
       "id": 2,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
         "tooltip": {
           "hideZeros": false,
-          "maxHeight": 600,
-          "mode": "single",
-          "sort": "none"
+          "mode": "multi",
+          "sort": "desc"
         }
       },
       "pluginVersion": "11.6.0+security-01",
@@ -109,114 +125,32 @@
             "type": "influxdb",
             "uid": "${DS}"
           },
-          "query": "import \"math\"\n\nfrom(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_messages_processed_count\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> derivative(unit: 5m, nonNegative: true)\n  |> group(columns: [\"origin\", \"remote\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: sum, createEmpty: false)\n  |> map(fn: (r) => ({r with _value: math.round(x: r._value)}))",
+          "query": "import \"math\"\nfrom(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_messages_processed_count\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> aggregateWindow(every: ${agg_interval}, fn: last, createEmpty: false)\n  |> difference(nonNegative: true)\n  |> group(columns: [\"origin\", \"remote\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: sum, createEmpty: false)\n  |> map(fn: (r) => ({r with _value: math.round(x: r._value)}))",
           "refId": "A"
         }
       ],
-      "title": "Messages Processed",
+      "title": "Messages Processed (per origin → remote)",
       "type": "timeseries"
     },
     {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "${DS}"
-      },
-      "description": "Pending messages awaiting submission to destination chains",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
+      "collapsed": false,
       "gridPos": {
-        "h": 9,
-        "w": 12,
+        "h": 1,
+        "w": 24,
         "x": 0,
         "y": 9
       },
-      "id": 1,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "maxHeight": 600,
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.6.0+security-01",
-      "targets": [
-        {
-          "datasource": {
-            "type": "influxdb",
-            "uid": "${DS}"
-          },
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_submitter_queue_length\")\n  |> filter(fn: (r) => r[\"queue_name\"] == \"prepare_queue\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> group(columns: [\"remote\", \"queue_name\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)",
-          "refId": "A"
-        }
-      ],
-      "title": "Prepare Queues (all)",
-      "type": "timeseries"
+      "id": 3,
+      "panels": [],
+      "title": "Submitter Queues",
+      "type": "row"
     },
     {
       "datasource": {
         "type": "influxdb",
         "uid": "${DS}"
       },
-      "description": "Messages prepared but not yet submitted to destination chains",
+      "description": "Total queue length per destination chain. SUMS across the hidden operation_status / app_context label dimensions (the original dashboard averaged them, which understated the real backlog).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -227,196 +161,6 @@
             "axisCenteredZero": false,
             "axisColorMode": "text",
             "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 18
-      },
-      "id": 10,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "maxHeight": 600,
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.6.0+security-01",
-      "targets": [
-        {
-          "datasource": {
-            "type": "influxdb",
-            "uid": "${DS}"
-          },
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_submitter_queue_length\")\n  |> filter(fn: (r) => r[\"queue_name\"] == \"submit_queue\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> group(columns: [\"remote\", \"queue_name\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: mean, createEmpty: false)",
-          "refId": "A"
-        }
-      ],
-      "title": "Submit Queues",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "${DS}"
-      },
-      "description": "Messages submitted but awaiting confirmation (20-minute rolling average)",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 26
-      },
-      "id": 8,
-      "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "hideZeros": false,
-          "maxHeight": 600,
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "pluginVersion": "11.6.0+security-01",
-      "targets": [
-        {
-          "datasource": {
-            "type": "influxdb",
-            "uid": "${DS}"
-          },
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_submitter_queue_length\")\n  |> filter(fn: (r) => r[\"queue_name\"] == \"confirm_queue\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> aggregateWindow(every: 20m, fn: mean, createEmpty: false)\n  |> group(columns: [\"remote\", \"queue_name\"])",
-          "refId": "A"
-        }
-      ],
-      "title": "Confirm Queues",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "${DS}"
-      },
-      "description": "Native token balance for relayer wallet on each chain. Monitor to prevent running out of gas funds.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "Balance",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "barWidthFactor": 0.6,
@@ -430,13 +174,13 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
-            "lineWidth": 2,
+            "lineWidth": 1,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
             },
-            "showPoints": "auto",
-            "spanNulls": false,
+            "showPoints": "never",
+            "spanNulls": true,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -454,7 +198,7 @@
               },
               {
                 "color": "red",
-                "value": 0.01
+                "value": 80
               }
             ]
           },
@@ -464,23 +208,25 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 24,
+        "w": 12,
         "x": 0,
-        "y": 34
+        "y": 10
       },
-      "id": 11,
+      "id": 4,
       "options": {
         "legend": {
-          "calcs": ["last"],
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "showLegend": true
         },
         "tooltip": {
           "hideZeros": false,
-          "maxHeight": 600,
           "mode": "multi",
-          "sort": "none"
+          "sort": "desc"
         }
       },
       "pluginVersion": "11.6.0+security-01",
@@ -490,19 +236,469 @@
             "type": "influxdb",
             "uid": "${DS}"
           },
-          "legendFormat": "{{chain}}",
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_wallet_balance\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> filter(fn: (r) => r.token_name == \"Native\")\n  |> drop(columns: [\"host\"])",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_submitter_queue_length\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> filter(fn: (r) => r.queue_name == \"prepare_queue\")\n  |> aggregateWindow(every: ${agg_interval}, fn: last, createEmpty: false)\n  |> group(columns: [\"remote\", \"queue_name\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: sum, createEmpty: false)",
           "refId": "A"
         }
       ],
-      "title": "Wallet Balance by Chain",
+      "title": "Prepare Queue (summed by remote)",
       "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS}"
+      },
+      "description": "Total queue length per destination chain. SUMS across the hidden operation_status / app_context label dimensions (the original dashboard averaged them, which understated the real backlog).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 10
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.6.0+security-01",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_submitter_queue_length\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> filter(fn: (r) => r.queue_name == \"submit_queue\")\n  |> aggregateWindow(every: ${agg_interval}, fn: last, createEmpty: false)\n  |> group(columns: [\"remote\", \"queue_name\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: sum, createEmpty: false)",
+          "refId": "A"
+        }
+      ],
+      "title": "Submit Queue (summed by remote)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS}"
+      },
+      "description": "Total queue length per destination chain. SUMS across the hidden operation_status / app_context label dimensions (the original dashboard averaged them, which understated the real backlog).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.6.0+security-01",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_submitter_queue_length\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> filter(fn: (r) => r.queue_name == \"confirm_queue\")\n  |> aggregateWindow(every: ${agg_interval}, fn: last, createEmpty: false)\n  |> group(columns: [\"remote\", \"queue_name\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: sum, createEmpty: false)",
+          "refId": "A"
+        }
+      ],
+      "title": "Confirm Queue (summed by remote)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS}"
+      },
+      "description": "Why messages are sitting in the queue right now, e.g. CouldNotFetchMetadata (validator quorum) or Retry(...) reasons.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "id": 7,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "_value"
+          }
+        ]
+      },
+      "pluginVersion": "11.6.0+security-01",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "format": "table",
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_submitter_queue_length\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> filter(fn: (r) => r._value > 0)\n  |> group(columns: [\"remote\", \"queue_name\", \"operation_status\"])\n  |> last()\n  |> keep(columns: [\"remote\", \"queue_name\", \"operation_status\", \"_value\"])\n  |> group()\n  |> sort(columns: [\"_value\"], desc: true)",
+          "refId": "A"
+        }
+      ],
+      "title": "Queued operations by status (current)",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "id": 8,
+      "panels": [],
+      "title": "Wallet Balances",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS}"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 27
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.6.0+security-01",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_wallet_balance\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> filter(fn: (r) => r.token_name == \"Native\")\n  |> group(columns: [\"chain\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: last, createEmpty: false)",
+          "refId": "A"
+        }
+      ],
+      "title": "Wallet Balance by Chain (native)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS}"
+      },
+      "description": "Low gas balances block message submission. Red < 0.01, yellow < 0.1.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red"
+              },
+              {
+                "color": "yellow",
+                "value": 0.01
+              },
+              {
+                "color": "green",
+                "value": 0.1
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 27
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0+security-01",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_wallet_balance\")\n  |> filter(fn: (r) => r.agent == \"relayer\")\n  |> filter(fn: (r) => r.token_name == \"Native\")\n  |> group(columns: [\"chain\"])\n  |> last()\n  |> keep(columns: [\"chain\", \"_value\"])",
+          "refId": "A"
+        }
+      ],
+      "title": "Current Wallet Balance (native)",
+      "type": "stat"
     }
   ],
   "preload": false,
   "refresh": "1m",
   "schemaVersion": 41,
-  "tags": ["hyperlane", "relayer"],
+  "tags": [
+    "hyperlane",
+    "relayer"
+  ],
   "templating": {
     "list": [
       {
@@ -510,12 +706,11 @@
           "text": "influxdb",
           "value": "febnee4svq96of"
         },
-        "description": "InfluxDB datasource",
+        "label": "Data source",
         "name": "DS",
         "options": [],
         "query": "influxdb",
         "refresh": 1,
-        "regex": "",
         "type": "datasource"
       },
       {
@@ -527,42 +722,39 @@
           "type": "influxdb",
           "uid": "${DS}"
         },
-        "definition": "buckets()",
-        "description": "InfluxDB bucket",
+        "includeAll": false,
+        "label": "Bucket",
         "name": "bucket",
-        "options": [],
+        "options": [
+          {
+            "selected": true,
+            "text": "sov-dev",
+            "value": "sov-dev"
+          }
+        ],
         "query": {
           "query": "buckets()"
         },
         "refresh": 1,
-        "regex": "",
-        "sort": 6,
         "type": "query"
       },
       {
         "auto": true,
-        "auto_count": 100,
-        "auto_min": "10s",
+        "auto_count": 50,
         "current": {
-          "text": "$__auto",
-          "value": "$__auto"
+          "text": "1m",
+          "value": "1m"
         },
-        "description": "Aggregation interval for time series",
-        "label": "Aggregation Interval",
+        "label": "Resolution",
         "name": "agg_interval",
         "options": [
-          {
-            "selected": false,
-            "text": "10s",
-            "value": "10s"
-          },
           {
             "selected": false,
             "text": "30s",
             "value": "30s"
           },
           {
-            "selected": false,
+            "selected": true,
             "text": "1m",
             "value": "1m"
           },
@@ -587,18 +779,17 @@
             "value": "1h"
           }
         ],
-        "query": "10s,30s,1m,5m,10m,30m,1h",
-        "refresh": 2,
+        "query": "30s,1m,5m,10m,30m,1h",
         "type": "interval"
       }
     ]
   },
   "time": {
-    "from": "now-15m",
+    "from": "now-6h",
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Hyperlane Relayer",
   "uid": "hyperlane-relayer",
   "version": 1
