@@ -1,0 +1,195 @@
+{
+  "alertmanager_config": {
+    "muteTimeProvenances": {
+      "eu-working-hours": ""
+    },
+    "receivers": [
+      {
+        "grafana_managed_receiver_configs": [
+          {
+            "disableResolveMessage": false,
+            "name": "PagerDuty Alerts (Critical)",
+            "secureFields": {
+              "integrationKey": true
+            },
+            "settings": {},
+            "type": "pagerduty",
+            "uid": "ff31mxjnerf9cd"
+          },
+          {
+            "disableResolveMessage": false,
+            "name": "PagerDuty Alerts (Critical)",
+            "secureFields": {
+              "url": true
+            },
+            "settings": {},
+            "type": "slack",
+            "uid": "cf6kmfzk65l34c"
+          }
+        ],
+        "name": "PagerDuty Alerts (Critical)"
+      },
+      {
+        "grafana_managed_receiver_configs": [
+          {
+            "disableResolveMessage": false,
+            "name": "PagerDuty (Warning)",
+            "secureFields": {
+              "integrationKey": true
+            },
+            "settings": {
+              "severity": "warning"
+            },
+            "type": "pagerduty",
+            "uid": "ef31psf456tj4c"
+          },
+          {
+            "disableResolveMessage": false,
+            "name": "PagerDuty (Warning)",
+            "secureFields": {
+              "url": true
+            },
+            "settings": {},
+            "type": "slack",
+            "uid": "ef6kmfcv8v20wf"
+          }
+        ],
+        "name": "PagerDuty (Warning)"
+      },
+      {
+        "grafana_managed_receiver_configs": [
+          {
+            "disableResolveMessage": false,
+            "name": "Sovereign Slack",
+            "secureFields": {
+              "url": true
+            },
+            "settings": {
+              "username": "grafana-alert"
+            },
+            "type": "slack",
+            "uid": "df6km6vpdxj40d"
+          }
+        ],
+        "name": "Sovereign Slack"
+      },
+      {
+        "grafana_managed_receiver_configs": [
+          {
+            "disableResolveMessage": false,
+            "name": "PagerDuty Relay Devnet",
+            "secureFields": {
+              "integrationKey": true
+            },
+            "settings": {
+              "severity": "warning"
+            },
+            "type": "pagerduty",
+            "uid": "dg33h68hcmneoa"
+          },
+          {
+            "disableResolveMessage": false,
+            "name": "PagerDuty Relay Devnet",
+            "secureFields": {
+              "url": true
+            },
+            "settings": {},
+            "type": "slack",
+            "uid": "cg33imfi5eoe8f"
+          }
+        ],
+        "name": "PagerDuty Relay Devnet"
+      }
+    ],
+    "route": {
+      "group_by": [
+        "grafana_folder",
+        "alertname"
+      ],
+      "receiver": "Sovereign Slack",
+      "routes": [
+        {
+          "object_matchers": [
+            [
+              "deployment_name",
+              "=",
+              "relay-mainnet-01"
+            ]
+          ],
+          "receiver": "PagerDuty Alerts (Critical)",
+          "routes": [
+            {
+              "object_matchers": [
+                [
+                  "severity",
+                  "=",
+                  "warning"
+                ]
+              ],
+              "receiver": "PagerDuty (Warning)"
+            }
+          ]
+        },
+        {
+          "continue": true,
+          "object_matchers": [
+            [
+              "deployment_name",
+              "=",
+              "relay-devnet-01"
+            ]
+          ],
+          "receiver": "Sovereign Slack"
+        },
+        {
+          "active_time_intervals": [
+            "eu-working-hours"
+          ],
+          "object_matchers": [
+            [
+              "deployment_name",
+              "=",
+              "relay-devnet-01"
+            ]
+          ],
+          "receiver": "PagerDuty Relay Devnet"
+        },
+        {
+          "object_matchers": [
+            [
+              "deployment_name",
+              "=",
+              ""
+            ],
+            [
+              "grafana_folder",
+              "=",
+              "Sovereign Rollups"
+            ]
+          ],
+          "receiver": "PagerDuty Alerts (Critical)"
+        }
+      ]
+    },
+    "time_intervals": [
+      {
+        "name": "eu-working-hours",
+        "time_intervals": [
+          {
+            "location": "Europe/Berlin",
+            "times": [
+              {
+                "end_time": "18:00",
+                "start_time": "09:00"
+              }
+            ],
+            "weekdays": [
+              "monday:friday"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "template_files": null
+}

@@ -1,0 +1,70 @@
+{
+  "group_by": [
+    "grafana_folder",
+    "alertname"
+  ],
+  "receiver": "Sovereign Slack",
+  "routes": [
+    {
+      "object_matchers": [
+        [
+          "deployment_name",
+          "=",
+          "relay-mainnet-01"
+        ]
+      ],
+      "receiver": "PagerDuty Alerts (Critical)",
+      "routes": [
+        {
+          "object_matchers": [
+            [
+              "severity",
+              "=",
+              "warning"
+            ]
+          ],
+          "receiver": "PagerDuty (Warning)"
+        }
+      ]
+    },
+    {
+      "continue": true,
+      "object_matchers": [
+        [
+          "deployment_name",
+          "=",
+          "relay-devnet-01"
+        ]
+      ],
+      "receiver": "Sovereign Slack"
+    },
+    {
+      "active_time_intervals": [
+        "eu-working-hours"
+      ],
+      "object_matchers": [
+        [
+          "deployment_name",
+          "=",
+          "relay-devnet-01"
+        ]
+      ],
+      "receiver": "PagerDuty Relay Devnet"
+    },
+    {
+      "object_matchers": [
+        [
+          "deployment_name",
+          "=",
+          ""
+        ],
+        [
+          "grafana_folder",
+          "=",
+          "Sovereign Rollups"
+        ]
+      ],
+      "receiver": "PagerDuty Alerts (Critical)"
+    }
+  ]
+}

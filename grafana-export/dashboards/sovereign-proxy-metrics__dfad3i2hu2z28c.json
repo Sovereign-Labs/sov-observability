@@ -1,0 +1,217 @@
+{
+  "dashboard": {
+    "annotations": {
+      "list": [
+        {
+          "builtIn": 1,
+          "datasource": {
+            "type": "grafana",
+            "uid": "-- Grafana --"
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "type": "dashboard"
+        }
+      ]
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 0,
+    "id": 35,
+    "links": [],
+    "panels": [
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green"
+                },
+                {
+                  "color": "red",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 95
+                },
+                {
+                  "color": "#EAB839",
+                  "value": 99
+                },
+                {
+                  "color": "green",
+                  "value": 99.9
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 0,
+          "y": 0
+        },
+        "id": 2,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "area",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "auto",
+          "wideLayout": true
+        },
+        "pluginVersion": "11.6.0+security-01",
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "  from(bucket: \"sov-dev\")\n    |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n    |> filter(fn: (r) => r._measurement == \"nginx_vts_server\")\n    |> filter(fn: (r) => r.deployment_name == \"relay-mainnet-01\")\n    |> filter(fn: (r) => r.zone == \"rpc.chain.relay.link\" or r.zone == \"relay-\n  integrations.sovereign-labs.xyz\")\n    |> filter(fn: (r) => r._field =~ /response_[1-5]xx_count/)\n    |> group(columns: [\"host\", \"_field\"])\n    |> increase()\n    |> last()\n    |> group(columns: [\"_field\"])\n    |> sum(column: \"_value\")\n    |> group()\n    |> reduce(\n      identity: {total: 0.0, failures: 0.0},\n      fn: (r, accumulator) => ({\n        total: accumulator.total + float(v: r._value),\n        failures: accumulator.failures + (if r._field == \"response_5xx_count\" then float(v:\n  r._value) else 0.0),\n      }),\n    )\n    |> map(fn: (r) => ({\n      _time: v.timeRangeStop,\n      failure_rate_pct: if r.total > 0.0 then (100.0 - (r.failures / r.total) * 100.0) else 0.0,\n    }))",
+            "refId": "A"
+          }
+        ],
+        "title": "Success rate",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "febnee4svq96of"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green"
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 5
+        },
+        "id": 1,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "area",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "auto",
+          "wideLayout": true
+        },
+        "pluginVersion": "11.6.0+security-01",
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "febnee4svq96of"
+            },
+            "query": "  from(bucket: \"sov-dev\")\n    |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n    |> filter(fn: (r) => r._measurement == \"nginx_vts_server\")\n    |> filter(fn: (r) => r.deployment_name == \"relay-mainnet-01\")\n    |> filter(fn: (r) => r.zone == \"rpc.chain.relay.link\" or r.zone == \"relay-\n  integrations.sovereign-labs.xyz\")\n    |> filter(fn: (r) => r._field == \"requests\" or r._field =~ /response_[1-5]xx_count/)\n    |> group(columns: [\"host\", \"_field\"])\n    |> increase()\n    |> last()\n    |> group(columns: [\"_field\"])\n    |> sum(column: \"_value\")\n    |> rename(columns: {_value: \"total\"})",
+            "refId": "A"
+          }
+        ],
+        "title": "Nginx Requests",
+        "type": "stat"
+      }
+    ],
+    "preload": false,
+    "schemaVersion": 41,
+    "tags": [
+      "sovereign",
+      "influxdb"
+    ],
+    "templating": {
+      "list": []
+    },
+    "time": {
+      "from": "now-5m",
+      "to": "now"
+    },
+    "timepicker": {},
+    "timezone": "browser",
+    "title": "Sovereign Proxy Metrics",
+    "uid": "dfad3i2hu2z28c",
+    "version": 24
+  },
+  "meta": {
+    "annotationsPermissions": {
+      "dashboard": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      },
+      "organization": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      }
+    },
+    "canAdmin": false,
+    "canDelete": false,
+    "canEdit": false,
+    "canSave": false,
+    "canStar": true,
+    "created": "2026-01-16T17:36:04Z",
+    "createdBy": "admin",
+    "expires": "0001-01-01T00:00:00Z",
+    "folderId": 18,
+    "folderTitle": "Sovereign Rollups",
+    "folderUid": "df6kjxqpvxvcwb",
+    "folderUrl": "/dashboards/f/df6kjxqpvxvcwb/sovereign-rollups",
+    "hasAcl": false,
+    "isFolder": false,
+    "provisioned": false,
+    "provisionedExternalId": "",
+    "slug": "sovereign-proxy-metrics",
+    "type": "db",
+    "updated": "2026-07-02T07:39:18Z",
+    "updatedBy": "admin",
+    "url": "/d/dfad3i2hu2z28c/sovereign-proxy-metrics",
+    "version": 24
+  }
+}

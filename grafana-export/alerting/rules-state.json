@@ -1,0 +1,1745 @@
+{
+  "data": {
+    "groups": [
+      {
+        "evaluationTime": 0,
+        "file": "Hyperlane",
+        "folderUid": "dfa64j9pi5erkc",
+        "interval": 300,
+        "lastEvaluation": "0001-01-01T00:00:00Z",
+        "name": "Hyperlane Evaluation",
+        "rules": [
+          {
+            "annotations": {
+              "description": "Agent '{{ $labels.agent_id }}' (chain {{ $labels.chain }}) has stalled \u2014 no indexing activity for {{ $values.B }}s.",
+              "summary": "Agent down: {{ $labels.agent_id }}"
+            },
+            "duration": 300,
+            "evaluationTime": 0,
+            "folderUid": "dfa64j9pi5erkc",
+            "health": "ok",
+            "lastEvaluation": "0001-01-01T00:00:00Z",
+            "name": "Hyperlane Agent Liveness",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":600,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: -30m)\\n  |\\u003e filter(fn: (r) =\\u003e r._field == \\\"hyperlane_contract_sync_liveness\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r.task == \\\"cursor_task\\\")\\n  |\\u003e group(columns: [\\\"agent\\\", \\\"agent_id\\\", \\\"chain\\\", \\\"data_type\\\"])\\n  |\\u003e last()\\n  |\\u003e map(fn: (r) =\\u003e ({r with _value: float(v: uint(v: now())) / 1000000000.0 - r._value}))\\n  |\\u003e group(columns: [\\\"agent\\\", \\\"agent_id\\\", \\\"chain\\\"])\\n  |\\u003e max()\\n  |\\u003e keep(columns: [\\\"_time\\\", \\\"_value\\\", \\\"agent\\\", \\\"agent_id\\\", \\\"chain\\\"])\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[300],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "type": "alerting",
+            "uid": "efo0whmugvqiof"
+          },
+          {
+            "annotations": {
+              "__dashboardUid__": "hyperlane-relayer-flux",
+              "__panelId__": "9",
+              "description": "The relayer wallet balance on the {{ $labels.chain }} chain has dropped below the threshold.\n\n  Current Balance: {{ $values.B }}\n  Threshold: 0.003\n  Wallet Address: {{ $labels.wallet_address }}",
+              "summary": "Low Relayer Balance Alert: {{ $labels.chain }}"
+            },
+            "evaluationTime": 0,
+            "folderUid": "dfa64j9pi5erkc",
+            "health": "ok",
+            "lastEvaluation": "0001-01-01T00:00:00Z",
+            "name": "Low Relayer Wallet Balance",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":600,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: -10m)\\n  |\\u003e filter(fn: (r) =\\u003e r._field == \\\"hyperlane_wallet_balance\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r.agent == \\\"relayer\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r.token_name == \\\"Native\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r.chain == \\\"ethereum\\\" or r.chain == \\\"relay\\\")\\n  |\\u003e group(columns: [\\\"chain\\\", \\\"wallet_address\\\"])\\n  |\\u003e last()\\n  |\\u003e keep(columns: [\\\"_time\\\", \\\"_value\\\", \\\"chain\\\", \\\"wallet_address\\\"])\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[0.003],\"type\":\"lt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "type": "alerting",
+            "uid": "ffa65kvo6aewwf"
+          }
+        ],
+        "totals": {
+          "inactive": 2
+        }
+      },
+      {
+        "evaluationTime": 0,
+        "file": "Sovereign",
+        "folderUid": "femqb5dojz9xcc",
+        "interval": 60,
+        "lastEvaluation": "0001-01-01T00:00:00Z",
+        "name": "1m",
+        "rules": [
+          {
+            "annotations": {
+              "__dashboardUid__": "jawhiqweuh2",
+              "__panelId__": "82",
+              "description": "Test sov-dev-box",
+              "summary": "Test SOV-DEV-BOX"
+            },
+            "evaluationTime": 0,
+            "folderUid": "femqb5dojz9xcc",
+            "health": "ok",
+            "lastEvaluation": "0001-01-01T00:00:00Z",
+            "name": "SOV-DEV-BOX unique roots",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":1500,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"datasource\":{\"type\":\"influxdb\",\"uid\":\"febnee4svq96of\"},\"instant\":false,\"intervalMs\":60000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e r[\\\"host\\\"] == \\\"sov-dev-box\\\" and r._measurement == \\\"sov_proxy_root_hash_check\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r._field == \\\"slot_number\\\" or r._field == \\\"unique_state_roots\\\")\\n  |\\u003e pivot(rowKey: [\\\"_time\\\"], columnKey: [\\\"_field\\\"], valueColumn: \\\"_value\\\")\\n  |\\u003e keep(columns: [\\\"slot_number\\\", \\\"unique_state_roots\\\"])\\n  |\\u003e sort(columns: [\\\"slot_number\\\"])\\n\\n\",\"range\":true,\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[1],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "type": "alerting",
+            "uid": "bfd0m69yhi7lsa"
+          }
+        ],
+        "totals": {
+          "inactive": 1
+        }
+      },
+      {
+        "evaluationTime": 0.006635655,
+        "file": "Sovereign Infra",
+        "folderUid": "afc4u8cen8veod",
+        "interval": 60,
+        "lastEvaluation": "2026-12-07T15:12:00Z",
+        "name": "Default 1m",
+        "rules": [
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-28T17:38:00Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=sov-hetzner-logs",
+                  "description": "Host: sov-hetzner-logs\nEnvironment: sov-infra\n\nPartition: /\nUsed: 18.8%",
+                  "summary": "Low disk space on sov-hetzner-logs  at \"\" (/)"
+                },
+                "labels": {
+                  "__grafana_autogenerated__": "true",
+                  "__grafana_receiver__": "PagerDuty (Warning)",
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "environment": "sov-infra",
+                  "grafana_folder": "Sovereign Infra",
+                  "host": "sov-hetzner-logs",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:00Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=sov-hetzner-obs",
+                  "description": "Host: sov-hetzner-obs\nEnvironment: sov-infra\n\nPartition: /\nUsed: 36.6%",
+                  "summary": "Low disk space on sov-hetzner-obs  at \"\" (/)"
+                },
+                "labels": {
+                  "__grafana_autogenerated__": "true",
+                  "__grafana_receiver__": "PagerDuty (Warning)",
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "environment": "sov-infra",
+                  "grafana_folder": "Sovereign Infra",
+                  "host": "sov-hetzner-obs",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ $labels.host }}",
+              "description": "Host: {{ index $labels \"host\" }}\nEnvironment: {{ index $labels \"environment\" }}\n{{ if index $labels \"deployment_name\" }}\nDeployment: {{ index $labels \"deployment_name\" }}\n{{ end }}\nPartition: {{ index $labels \"path\" }}\nUsed: {{ printf \"%.1f\" $values.B.Value }}%",
+              "summary": "Low disk space on {{ $labels.host }}  at \"{{ index $labels \"deployment_name\" }}\" ({{ index $labels \"path\" }})"
+            },
+            "duration": 180,
+            "evaluationTime": 0.006635655,
+            "folderUid": "afc4u8cen8veod",
+            "health": "ok",
+            "labels": {
+              "alerttype": "disk",
+              "severity": "warning"
+            },
+            "lastEvaluation": "2026-12-07T15:12:00Z",
+            "name": "Low Free Disk Space on root",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":900,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e \\n    r._measurement == \\\"disk\\\" and\\n    r._field == \\\"used_percent\\\" and\\n    r.path == \\\"/\\\" and\\n    r.environment == \\\"sov-infra\\\"\\n  )\\n  |\\u003e drop(columns: [\\\"label\\\", \\\"mode\\\", \\\"device\\\", \\\"fstype\\\"])\\n  |\\u003e last()\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[85],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 2
+            },
+            "totalsFiltered": {
+              "normal": 2
+            },
+            "type": "alerting",
+            "uid": "ffc4ubvrod8g0c"
+          }
+        ],
+        "totals": {
+          "inactive": 1
+        }
+      },
+      {
+        "evaluationTime": 2.418763231,
+        "file": "Sovereign Rollups",
+        "folderUid": "df6kjxqpvxvcwb",
+        "interval": 60,
+        "lastEvaluation": "2026-12-07T15:12:30Z",
+        "name": "Normal Evaluation",
+        "rules": [
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-12-02T12:19:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "70",
+                  "description": "Deployment: relay-mainnet-01\nHost: i-04173b6eee78f07b5\nSuccess rate (well-formed requests): 1\nThreshold: 0.80\n\nFailures counted = JSON-RPC -32000 (server error) and -32003 (tx rejected). -32602 (invalid params) is excluded as a client-side error.\n\nPlease check that the rollup is accepting EVM transactions correctly.",
+                  "summary": "EVM tx success rate low on relay-mainnet-01 (i-04173b6eee78f07b5)"
+                },
+                "labels": {
+                  "alertname": "EVM tx success rate is low \u2014 Relay Mainnet",
+                  "deployment_name": "relay-mainnet-01",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-04173b6eee78f07b5",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "__dashboardUid__": "felyiwu9uwao0d",
+              "__panelId__": "70",
+              "description": "Deployment: {{ $labels.deployment_name }}\nHost: {{ $labels.host }}\nSuccess rate (well-formed requests): {{ $values.B.Value }}\nThreshold: 0.80\n\nFailures counted = JSON-RPC -32000 (server error) and -32003 (tx rejected). -32602 (invalid params) is excluded as a client-side error.\n\nPlease check that the rollup is accepting EVM transactions correctly.",
+              "summary": "EVM tx success rate low on {{ $labels.deployment_name }} ({{ $labels.host }})"
+            },
+            "duration": 180,
+            "evaluationTime": 4.390280168,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "deployment_name": "relay-mainnet-01",
+              "severity": "critical"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "EVM tx success rate is low \u2014 Relay Mainnet",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":600,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"datasource\":{\"type\":\"influxdb\",\"uid\":\"febnee4svq96of\"},\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e r._measurement == \\\"sov_rollup_rpc_handlers\\\" and r._field == \\\"processing_time_us\\\" and r.deployment_name == \\\"relay-mainnet-01\\\" and (r.request_name == \\\"realtime_sendRawTransaction\\\" or r.request_name == \\\"eth_sendRawTransaction\\\" or r.request_name == \\\"eth_sendRawTransactionSync\\\") and (r.status == \\\"0\\\" or r.status == \\\"-32000\\\" or r.status == \\\"-32003\\\"))\\n  |\\u003e group(columns: [\\\"deployment_name\\\", \\\"host\\\"])\\n  |\\u003e reduce(fn: (r, accumulator) =\\u003e ({_time: r._time, successes: accumulator.successes + (if r.status == \\\"0\\\" then 1 else 0), total: accumulator.total + 1}), identity: {_time: time(v: 0), successes: 0, total: 0})\\n  |\\u003e map(fn: (r) =\\u003e ({_time: r._time, deployment_name: r.deployment_name, host: r.host, _value: float(v: r.successes + 1) / float(v: r.total + 1)}))\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[0.8],\"type\":\"lt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 1
+            },
+            "totalsFiltered": {
+              "normal": 1
+            },
+            "type": "alerting",
+            "uid": "df75qkikexddsa"
+          },
+          {
+            "annotations": {
+              "__dashboardUid__": "felyiwu9uwao0d",
+              "__panelId__": "70",
+              "description": "Deployment: {{ $labels.deployment_name }}\nHost: {{ $labels.host }}\nSuccess rate (well-formed requests): {{ $values.B.Value }}\nThreshold: 0.80\n\nFailures counted = JSON-RPC -32000 (server error) and -32003 (tx rejected). -32602 (invalid params) is excluded as a client-side error.\n\nPlease check that the rollup is accepting EVM transactions correctly.",
+              "summary": "EVM tx success rate low on {{ $labels.deployment_name }} ({{ $labels.host }})"
+            },
+            "duration": 180,
+            "evaluationTime": 0,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "deployment_name": "relay-devnet-01",
+              "severity": "critical"
+            },
+            "lastEvaluation": "0001-01-01T00:00:00Z",
+            "name": "EVM tx success rate is low \u2014 Relay Devnet",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":600,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"datasource\":{\"type\":\"influxdb\",\"uid\":\"febnee4svq96of\"},\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e r._measurement == \\\"sov_rollup_rpc_handlers\\\" and r._field == \\\"processing_time_us\\\" and r.deployment_name == \\\"relay-devnet-01\\\" and (r.request_name == \\\"realtime_sendRawTransaction\\\" or r.request_name == \\\"eth_sendRawTransaction\\\" or r.request_name == \\\"eth_sendRawTransactionSync\\\") and (r.status == \\\"0\\\" or r.status == \\\"-32000\\\" or r.status == \\\"-32003\\\"))\\n  |\\u003e group(columns: [\\\"deployment_name\\\", \\\"host\\\"])\\n  |\\u003e reduce(fn: (r, accumulator) =\\u003e ({_time: r._time, successes: accumulator.successes + (if r.status == \\\"0\\\" then 1 else 0), total: accumulator.total + 1}), identity: {_time: time(v: 0), successes: 0, total: 0})\\n  |\\u003e map(fn: (r) =\\u003e ({_time: r._time, deployment_name: r.deployment_name, host: r.host, _value: float(v: r.successes + 1) / float(v: r.total + 1)}))\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[0.8],\"type\":\"lt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "type": "alerting",
+            "uid": "relay-devnet-evm-tx-success"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-011ad425787b9dadb",
+                  "description": "Host: i-011ad425787b9dadb\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\nPartition: /\nUsed: 21.25639935079041%",
+                  "summary": "Low disk space on i-011ad425787b9dadb  at \"relay-devnet-01\" (/)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-011ad425787b9dadb",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-026d5e5bdc28ee31b",
+                  "description": "Host: i-026d5e5bdc28ee31b\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\nPartition: /\nUsed: 21.25352591097745%",
+                  "summary": "Low disk space on i-026d5e5bdc28ee31b  at \"relay-devnet-01\" (/)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-026d5e5bdc28ee31b",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-0d19efcaba051c432",
+                  "description": "Host: i-0d19efcaba051c432\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\nPartition: /\nUsed: 21.25414567250574%",
+                  "summary": "Low disk space on i-0d19efcaba051c432  at \"relay-devnet-01\" (/)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0d19efcaba051c432",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-04173b6eee78f07b5",
+                  "description": "Host: i-04173b6eee78f07b5\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\nPartition: /\nUsed: 20.690982770253903%",
+                  "summary": "Low disk space on i-04173b6eee78f07b5  at \"relay-mainnet-01\" (/)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-04173b6eee78f07b5",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-050b71d0f8fa1a2c8",
+                  "description": "Host: i-050b71d0f8fa1a2c8\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\nPartition: /\nUsed: 20.692773192446722%",
+                  "summary": "Low disk space on i-050b71d0f8fa1a2c8  at \"relay-mainnet-01\" (/)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-050b71d0f8fa1a2c8",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-0bfecef59f751b272",
+                  "description": "Host: i-0bfecef59f751b272\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\nPartition: /\nUsed: 20.69343051527975%",
+                  "summary": "Low disk space on i-0bfecef59f751b272  at \"relay-mainnet-01\" (/)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0bfecef59f751b272",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-02T13:25:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-05698184a62e203db",
+                  "description": "Host: i-05698184a62e203db\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\nPartition: /\nUsed: 45.688880545613856%",
+                  "summary": "Low disk space on i-05698184a62e203db  at \"relay-devnet-01\" (/)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-05698184a62e203db",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-02T14:47:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-0b1c90385281f2eb9",
+                  "description": "Host: i-0b1c90385281f2eb9\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\nPartition: /\nUsed: 48.36247182782387%",
+                  "summary": "Low disk space on i-0b1c90385281f2eb9  at \"relay-mainnet-01\" (/)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on root",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0b1c90385281f2eb9",
+                  "path": "/",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "Dashboard": "http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ $labels.host }}",
+              "description": "Host: {{ index $labels \"host\" }}\nEnvironment: {{ index $labels \"environment\" }}\n{{ if index $labels \"deployment_name\" }}\nDeployment: {{ index $labels \"deployment_name\" }}\n{{ end }}\nPartition: {{ index $labels \"path\" }}\nUsed: {{ $values.B.Value }}%",
+              "summary": "Low disk space on {{ $labels.host }}  at \"{{ index $labels \"deployment_name\" }}\" ({{ index $labels \"path\" }})"
+            },
+            "duration": 180,
+            "evaluationTime": 2.507773931,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "alerttype": "disk",
+              "severity": "warning"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Low Free Disk Space on root",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":900,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"datasource\":{\"type\":\"influxdb\",\"uid\":\"febnee4svq96of\"},\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e \\n    r._measurement == \\\"disk\\\" and\\n    r._field == \\\"used_percent\\\" and\\n    r.path == \\\"/\\\" and\\n    (r.deployment_name == \\\"relay-mainnet-01\\\" or r.deployment_name == \\\"relay-devnet-01\\\")\\n  )\\n  |\\u003e drop(columns: [\\\"label\\\", \\\"mode\\\", \\\"device\\\", \\\"fstype\\\"])\\n  |\\u003e last()\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[80],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 8
+            },
+            "totalsFiltered": {
+              "normal": 8
+            },
+            "type": "alerting",
+            "uid": "cf6kkf7oq0tmob"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Deployment": "relay-devnet-01",
+                  "Host": "i-011ad425787b9dadb",
+                  "__dashboardUid__": "sov-host-metrics",
+                  "__panelId__": "65090",
+                  "description": "Host: i-011ad425787b9dadb\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\nPartition: /mnt/rollup\nUsed: 25.315306990827313%",
+                  "summary": "Low disk space on i-011ad425787b9dadb at relay-devnet-01 (/mnt/rollup)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on rollup data parition",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-011ad425787b9dadb",
+                  "path": "/mnt/rollup",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Deployment": "relay-devnet-01",
+                  "Host": "i-026d5e5bdc28ee31b",
+                  "__dashboardUid__": "sov-host-metrics",
+                  "__panelId__": "65090",
+                  "description": "Host: i-026d5e5bdc28ee31b\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\nPartition: /mnt/rollup\nUsed: 25.35030441868126%",
+                  "summary": "Low disk space on i-026d5e5bdc28ee31b at relay-devnet-01 (/mnt/rollup)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on rollup data parition",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-026d5e5bdc28ee31b",
+                  "path": "/mnt/rollup",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Deployment": "relay-devnet-01",
+                  "Host": "i-0d19efcaba051c432",
+                  "__dashboardUid__": "sov-host-metrics",
+                  "__panelId__": "65090",
+                  "description": "Host: i-0d19efcaba051c432\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\nPartition: /mnt/rollup\nUsed: 25.35550818980743%",
+                  "summary": "Low disk space on i-0d19efcaba051c432 at relay-devnet-01 (/mnt/rollup)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on rollup data parition",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0d19efcaba051c432",
+                  "path": "/mnt/rollup",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Deployment": "relay-mainnet-01",
+                  "Host": "i-04173b6eee78f07b5",
+                  "__dashboardUid__": "sov-host-metrics",
+                  "__panelId__": "65090",
+                  "description": "Host: i-04173b6eee78f07b5\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\nPartition: /mnt/rollup\nUsed: 47.30234643030189%",
+                  "summary": "Low disk space on i-04173b6eee78f07b5 at relay-mainnet-01 (/mnt/rollup)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on rollup data parition",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-04173b6eee78f07b5",
+                  "path": "/mnt/rollup",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Deployment": "relay-mainnet-01",
+                  "Host": "i-050b71d0f8fa1a2c8",
+                  "__dashboardUid__": "sov-host-metrics",
+                  "__panelId__": "65090",
+                  "description": "Host: i-050b71d0f8fa1a2c8\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\nPartition: /mnt/rollup\nUsed: 47.25534513963754%",
+                  "summary": "Low disk space on i-050b71d0f8fa1a2c8 at relay-mainnet-01 (/mnt/rollup)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on rollup data parition",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-050b71d0f8fa1a2c8",
+                  "path": "/mnt/rollup",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "Deployment": "relay-mainnet-01",
+                  "Host": "i-0bfecef59f751b272",
+                  "__dashboardUid__": "sov-host-metrics",
+                  "__panelId__": "65090",
+                  "description": "Host: i-0bfecef59f751b272\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\nPartition: /mnt/rollup\nUsed: 47.29280312313556%",
+                  "summary": "Low disk space on i-0bfecef59f751b272 at relay-mainnet-01 (/mnt/rollup)"
+                },
+                "labels": {
+                  "alertname": "Low Free Disk Space on rollup data parition",
+                  "alerttype": "disk",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0bfecef59f751b272",
+                  "path": "/mnt/rollup",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "Deployment": "{{ $labels.deployment_name }}",
+              "Host": "{{ $labels.host }}",
+              "__dashboardUid__": "sov-host-metrics",
+              "__panelId__": "65090",
+              "description": "Host: {{ index $labels \"host\" }}\nEnvironment: {{ index $labels \"environment\" }}\n{{ if index $labels \"deployment_name\" }}\nDeployment: {{ index $labels \"deployment_name\" }}\n{{ end }}\nPartition: {{ index $labels \"path\" }}\nUsed: {{ $values.B.Value }}%",
+              "summary": "Low disk space on {{ index $labels \"host\" }} at {{ index $labels \"deployment_name\" }} ({{ index $labels \"path\" }})"
+            },
+            "duration": 180,
+            "evaluationTime": 3.133064651,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "alerttype": "disk",
+              "severity": "warning"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Low Free Disk Space on rollup data parition",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":600,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"datasource\":{\"type\":\"influxdb\",\"uid\":\"febnee4svq96of\"},\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e \\n    r._measurement == \\\"disk\\\" and\\n    r._field == \\\"used_percent\\\" and\\n    (r.path =~ /rollup/ or r.path =~ /state/) and\\n    (r.deployment_name == \\\"relay-mainnet-01\\\" or r.deployment_name == \\\"relay-devnet-01\\\")\\n  )\\n  |\\u003e drop(columns: [\\\"label\\\", \\\"mode\\\", \\\"device\\\", \\\"fstype\\\"])\\n  |\\u003e last()\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[92],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 6
+            },
+            "totalsFiltered": {
+              "normal": 6
+            },
+            "type": "alerting",
+            "uid": "cf6krtkvcevpcc"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-011ad425787b9dadb\nDatabase: kernel_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-011ad425787b9dadb",
+                  "summary": "NOMT DB high hash table usage on i-011ad425787b9dadb at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "kernel_state",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-011ad425787b9dadb",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-026d5e5bdc28ee31b\nDatabase: kernel_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-026d5e5bdc28ee31b",
+                  "summary": "NOMT DB high hash table usage on i-026d5e5bdc28ee31b at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "kernel_state",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-026d5e5bdc28ee31b",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-0d19efcaba051c432\nDatabase: kernel_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-0d19efcaba051c432",
+                  "summary": "NOMT DB high hash table usage on i-0d19efcaba051c432 at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "kernel_state",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0d19efcaba051c432",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-04173b6eee78f07b5\nDatabase: kernel_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-04173b6eee78f07b5",
+                  "summary": "NOMT DB high hash table usage on i-04173b6eee78f07b5 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "kernel_state",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-04173b6eee78f07b5",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-07T14:18:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-050b71d0f8fa1a2c8\nDatabase: kernel_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-050b71d0f8fa1a2c8",
+                  "summary": "NOMT DB high hash table usage on i-050b71d0f8fa1a2c8 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "kernel_state",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-050b71d0f8fa1a2c8",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-0bfecef59f751b272\nDatabase: kernel_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-0bfecef59f751b272",
+                  "summary": "NOMT DB high hash table usage on i-0bfecef59f751b272 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "kernel_state",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0bfecef59f751b272",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-011ad425787b9dadb\nDatabase: user_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-011ad425787b9dadb",
+                  "summary": "NOMT DB high hash table usage on i-011ad425787b9dadb at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "user_state",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-011ad425787b9dadb",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-026d5e5bdc28ee31b\nDatabase: user_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-026d5e5bdc28ee31b",
+                  "summary": "NOMT DB high hash table usage on i-026d5e5bdc28ee31b at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "user_state",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-026d5e5bdc28ee31b",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-0d19efcaba051c432\nDatabase: user_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-devnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-0d19efcaba051c432",
+                  "summary": "NOMT DB high hash table usage on i-0d19efcaba051c432 at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "user_state",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0d19efcaba051c432",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-04173b6eee78f07b5\nDatabase: user_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-04173b6eee78f07b5",
+                  "summary": "NOMT DB high hash table usage on i-04173b6eee78f07b5 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "user_state",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-04173b6eee78f07b5",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-0bfecef59f751b272\nDatabase: user_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-0bfecef59f751b272",
+                  "summary": "NOMT DB high hash table usage on i-0bfecef59f751b272 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "user_state",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0bfecef59f751b272",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-07T14:18:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "78",
+                  "description": "Host: i-050b71d0f8fa1a2c8\nDatabase: user_state\nEnvironment: sov-aws-dev\n\nDeployment: relay-mainnet-01\n\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-050b71d0f8fa1a2c8",
+                  "summary": "NOMT DB high hash table usage on i-050b71d0f8fa1a2c8 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "NOMT Bucket Occupancy is High",
+                  "db": "user_state",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-050b71d0f8fa1a2c8",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "__dashboardUid__": "felyiwu9uwao0d",
+              "__panelId__": "78",
+              "description": "Host: {{ index $labels \"host\" }}\nDatabase: {{ index $labels \"db\" }}\nEnvironment: {{ index $labels \"environment\" }}\n{{ if index $labels \"deployment_name\" }}\nDeployment: {{ index $labels \"deployment_name\" }}\n{{ end }}\n\nPlease update `user_hashtable_buckets` or `kernel_hashtable_buckets` and resync rollup \n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels \"host\" }}",
+              "summary": "NOMT DB high hash table usage on {{ index $labels \"host\" }} at {{ index $labels \"deployment_name\" }}"
+            },
+            "duration": 180,
+            "evaluationTime": 5.633826422,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "severity": "critical"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "NOMT Bucket Occupancy is High",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":900,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket:  \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e r[\\\"_measurement\\\"] == \\\"sov_nomt_db_stats\\\")\\n  |\\u003e filter(fn: (r) =\\u003e (r.deployment_name == \\\"relay-mainnet-01\\\" or r.deployment_name == \\\"relay-devnet-01\\\") and (r._field == \\\"ht_occupied\\\" or r._field == \\\"ht_capacity\\\") )\\n  |\\u003e last()\\n  |\\u003e pivot(rowKey: [\\\"_time\\\", \\\"host\\\"], columnKey: [\\\"_field\\\"], valueColumn: \\\"_value\\\")\\n  |\\u003e map(fn: (r) =\\u003e ({r with _value: float(v: r.ht_occupied) / float(v: r.ht_capacity)}))\\n  |\\u003e drop(columns: [\\\"ht_occupied\\\", \\\"ht_capacity\\\"])\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[0.8],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 12
+            },
+            "totalsFiltered": {
+              "normal": 12
+            },
+            "type": "alerting",
+            "uid": "ff6ktllx296o0e"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-12-02T20:17:30Z",
+                "annotations": {
+                  "dashboard_url": "/d/felyiwu9uwao0d/sovereign-rollup-node-dashboard?orgId=1&from=now-30m&to=now&timezone=utc&var-agg_func=p99",
+                  "description": "Status code: \nHost: https://relay-devnet.sovereign-labs.xyz/sequencer/ready\n----\nDeployment: relay-devnet-01\nCode: 0",
+                  "summary": "External check on https://relay-devnet.sovereign-labs.xyz/sequencer/ready failed"
+                },
+                "labels": {
+                  "alertname": "Sequencer External Check",
+                  "deployment_name": "relay-devnet-01",
+                  "grafana_folder": "Sovereign Rollups",
+                  "server": "https://relay-devnet.sovereign-labs.xyz/sequencer/ready",
+                  "severity": "critical",
+                  "target_host": "i-0bfe666ed108e7961"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-02T20:19:30Z",
+                "annotations": {
+                  "dashboard_url": "/d/felyiwu9uwao0d/sovereign-rollup-node-dashboard?orgId=1&from=now-30m&to=now&timezone=utc&var-agg_func=p99",
+                  "description": "Status code: \nHost: https://rpc.chain.relay.link/sequencer/ready\n----\nDeployment: relay-mainnet-01\nCode: 0",
+                  "summary": "External check on https://rpc.chain.relay.link/sequencer/ready failed"
+                },
+                "labels": {
+                  "alertname": "Sequencer External Check",
+                  "deployment_name": "relay-mainnet-01",
+                  "grafana_folder": "Sovereign Rollups",
+                  "server": "https://rpc.chain.relay.link/sequencer/ready",
+                  "severity": "critical",
+                  "target_host": "i-05d6105ae4619a0d9"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-04T05:59:30Z",
+                "annotations": {
+                  "dashboard_url": "/d/felyiwu9uwao0d/sovereign-rollup-node-dashboard?orgId=1&from=now-30m&to=now&timezone=utc&var-agg_func=p99",
+                  "description": "Status code: \nHost: https://rpc.chain.relay.link/ledger/slots/latest\n----\nDeployment: relay-mainnet-01\nCode: 0",
+                  "summary": "External check on https://rpc.chain.relay.link/ledger/slots/latest failed"
+                },
+                "labels": {
+                  "alertname": "Sequencer External Check",
+                  "deployment_name": "relay-mainnet-01",
+                  "grafana_folder": "Sovereign Rollups",
+                  "server": "https://rpc.chain.relay.link/ledger/slots/latest",
+                  "severity": "critical",
+                  "target_host": "i-01609457ce787ea19"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "dashboard_url": "/d/felyiwu9uwao0d/sovereign-rollup-node-dashboard?orgId=1&from=now-30m&to=now&timezone=utc&var-agg_func=p99",
+              "description": "Status code: {{ index $labels \"status_code\" }}\nHost: {{  $labels.server }}\n----\nDeployment: {{ index $labels \"deployment_name\" }}\nCode: {{ $values.B.Value }}",
+              "summary": "External check on {{  $labels.server }} failed"
+            },
+            "duration": 180,
+            "evaluationTime": 6.293529111,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "severity": "critical"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Sequencer External Check",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":900,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e\\n    r._measurement == \\\"http_response\\\" and\\n    r.target == \\\"sovereign-important-tesnets\\\" and\\n    r._field == \\\"result_code\\\"\\n  )\\n  |\\u003e map(fn: (r) =\\u003e ({r with _value: if r._value == 0 then 0 else 1}))\\n  |\\u003e group(columns: [\\\"server\\\", \\\"deployment_name\\\", \\\"target_host\\\", \\\"host\\\"])\\n  |\\u003e aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\\n  |\\u003e group(columns: [\\\"server\\\", \\\"deployment_name\\\", \\\"target_host\\\"])\\n  |\\u003e aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\\n  |\\u003e keep(columns: [\\\"_time\\\", \\\"server\\\", \\\"deployment_name\\\", \\\"target_host\\\", \\\"_value\\\"])\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[0,0],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[]},\"reducer\":{\"params\":[],\"type\":\"avg\"},\"type\":\"query\"}],\"datasource\":{\"name\":\"Expression\",\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[0.5,0],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[]},\"reducer\":{\"params\":[],\"type\":\"avg\"},\"type\":\"query\"}],\"datasource\":{\"name\":\"Expression\",\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 3
+            },
+            "totalsFiltered": {
+              "normal": 3
+            },
+            "type": "alerting",
+            "uid": "ff6vwslcrq0hse"
+          },
+          {
+            "annotations": {
+              "__dashboardUid__": "felyiwu9uwao0d",
+              "__panelId__": "78",
+              "description": "Host: {{ index $labels \"host\" }}\nEnvironment: {{ index $labels \"environment\" }}\n{{ if index $labels \"deployment_name\" }}\nDeployment: {{ index $labels \"deployment_name\" }}\n{{ end }}\n\nPlease check that the rollup is accepting EVM transactions correctly\n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels \"host\" }}",
+              "summary": "Low success rate on {{ index $labels \"host\" }} at {{ index $labels \"deployment_name\" }}"
+            },
+            "duration": 60,
+            "evaluationTime": 0,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "severity": "critical"
+            },
+            "lastEvaluation": "0001-01-01T00:00:00Z",
+            "name": "Tx Success Rate is too Low",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":600,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"\\nimport \\\"join\\\"\\n\\nraw = from(bucket:  \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e r[\\\"_measurement\\\"] == \\\"sov_rollup_rpc_handlers\\\" and r.target == \\\"sovereign-important-tesnets\\\" and (r.request_name == \\\"realtime_sendRawTransaction\\\" or r.request_name == \\\"eth_sendRawTransaction\\\" or r.request_name == \\\"eth_sendRawTransactionSync\\\"))\\n  |\\u003e map(fn: (r) =\\u003e ({ r with is_success: (r.status == \\\"0\\\")}))\\n\\nsuccess_count = raw\\n  |\\u003e group(columns: [\\\"host\\\"])\\n  |\\u003e filter(fn: (r) =\\u003e r[\\\"is_success\\\"], onEmpty: \\\"keep\\\")\\n  |\\u003e count()\\n\\n\\nfailure_count = raw\\n  |\\u003e group(columns: [\\\"host\\\"])\\n  |\\u003e filter(fn: (r) =\\u003e (r[\\\"is_success\\\"] == false), onEmpty: \\\"keep\\\")\\n  |\\u003e count()\\n\\n\\ntotal = join.inner(\\n    left: success_count,\\n    right: failure_count,\\n    on: (l, r) =\\u003e l.host == r.host,\\n    as: (l, r) =\\u003e ({l with successes: l._value, failures: r._value}),\\n)\\n// Use succeses + 1 / total + 1 to prevent alerting on no data\\ntotal \\n  |\\u003e map(fn: (r) =\\u003e ({r with _value: (float(v: r.successes + 1) / float(v: (r.successes + r.failures + 1)))}))\\n\\n\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[0.2],\"type\":\"lt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "type": "alerting",
+            "uid": "af6wnhg9p3vnke"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?var-agg_interval=$__auto&var-host=i-011ad425787b9dadb",
+                  "description": "Host: i-011ad425787b9dadb\nEnvironment: sov-aws-dev\n\nCurrent Balance: Current: 2456.76 TIA\nThreshold: 500 TIA",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Low Celestia TIA Balance i-011ad425787b9dadb at \"relay-devnet-01\" - Current: 2456.76 TIA"
+                },
+                "labels": {
+                  "alertname": "Celestia Balance is Low",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-011ad425787b9dadb",
+                  "severity": "critical",
+                  "signer": "celestia1sd4zxakkhwd43mcj9s0gqxqsd8slz4uejllmd5"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?var-agg_interval=$__auto&var-host=i-026d5e5bdc28ee31b",
+                  "description": "Host: i-026d5e5bdc28ee31b\nEnvironment: sov-aws-dev\n\nCurrent Balance: Current: 2456.69 TIA\nThreshold: 500 TIA",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Low Celestia TIA Balance i-026d5e5bdc28ee31b at \"relay-devnet-01\" - Current: 2456.69 TIA"
+                },
+                "labels": {
+                  "alertname": "Celestia Balance is Low",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-026d5e5bdc28ee31b",
+                  "severity": "critical",
+                  "signer": "celestia1sd4zxakkhwd43mcj9s0gqxqsd8slz4uejllmd5"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?var-agg_interval=$__auto&var-host=i-0d19efcaba051c432",
+                  "description": "Host: i-0d19efcaba051c432\nEnvironment: sov-aws-dev\n\nCurrent Balance: Current: 2456.69 TIA\nThreshold: 500 TIA",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Low Celestia TIA Balance i-0d19efcaba051c432 at \"relay-devnet-01\" - Current: 2456.69 TIA"
+                },
+                "labels": {
+                  "alertname": "Celestia Balance is Low",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0d19efcaba051c432",
+                  "severity": "critical",
+                  "signer": "celestia1sd4zxakkhwd43mcj9s0gqxqsd8slz4uejllmd5"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?var-agg_interval=$__auto&var-host=i-04173b6eee78f07b5",
+                  "description": "Host: i-04173b6eee78f07b5\nEnvironment: sov-aws-dev\n\nCurrent Balance: Current: 9754.35 TIA\nThreshold: 500 TIA",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Low Celestia TIA Balance i-04173b6eee78f07b5 at \"relay-mainnet-01\" - Current: 9754.35 TIA"
+                },
+                "labels": {
+                  "alertname": "Celestia Balance is Low",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-04173b6eee78f07b5",
+                  "severity": "critical",
+                  "signer": "celestia1cwr7rc2sq582y53w93khmp5qawfcxdve9a4pn3"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-07T14:18:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?var-agg_interval=$__auto&var-host=i-050b71d0f8fa1a2c8",
+                  "description": "Host: i-050b71d0f8fa1a2c8\nEnvironment: sov-aws-dev\n\nCurrent Balance: Current: 9754.54 TIA\nThreshold: 500 TIA",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Low Celestia TIA Balance i-050b71d0f8fa1a2c8 at \"relay-mainnet-01\" - Current: 9754.54 TIA"
+                },
+                "labels": {
+                  "alertname": "Celestia Balance is Low",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-050b71d0f8fa1a2c8",
+                  "severity": "critical",
+                  "signer": "celestia1cwr7rc2sq582y53w93khmp5qawfcxdve9a4pn3"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "Dashboard": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?var-agg_interval=$__auto&var-host=i-0bfecef59f751b272",
+                  "description": "Host: i-0bfecef59f751b272\nEnvironment: sov-aws-dev\n\nCurrent Balance: Current: 9754.35 TIA\nThreshold: 500 TIA",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Low Celestia TIA Balance i-0bfecef59f751b272 at \"relay-mainnet-01\" - Current: 9754.35 TIA"
+                },
+                "labels": {
+                  "alertname": "Celestia Balance is Low",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0bfecef59f751b272",
+                  "severity": "critical",
+                  "signer": "celestia1cwr7rc2sq582y53w93khmp5qawfcxdve9a4pn3"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "Dashboard": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?var-agg_interval=$__auto&var-host={{ $labels.host }}",
+              "description": "Host: {{ index $labels \"host\" }}\nEnvironment: {{ index $labels \"environment\" }}\n\nCurrent Balance: Current: {{ printf \"%.2f\" $values.B.Value }} TIA\nThreshold: 500 TIA",
+              "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+              "summary": "Low Celestia TIA Balance {{ $labels.host }} at \"{{ index $labels \"deployment_name\" }}\" - Current: {{ printf \"%.2f\" $values.B.Value }} TIA"
+            },
+            "duration": 180,
+            "evaluationTime": 6.883862493,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "severity": "critical"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Celestia Balance is Low",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":900,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"datasource\":{\"type\":\"influxdb\",\"uid\":\"febnee4svq96of\"},\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e \\n    (r.deployment_name == \\\"relay-mainnet-01\\\" or r.deployment_name == \\\"relay-devnet-01\\\")\\n    and r._measurement == \\\"sov_celestia_adapter_periodic_data\\\" \\n    and r._field == \\\"balance\\\"\\n  )\\n  |\\u003e map(fn: (r) =\\u003e ({r with _value: float(v: r._value) / 1000000.0}))\\n  |\\u003e last()\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[500],\"type\":\"lt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 6
+            },
+            "totalsFiltered": {
+              "normal": 6
+            },
+            "type": "alerting",
+            "uid": "ff9gfp1fosruof"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "72",
+                  "description": "Host: i-011ad425787b9dadb\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-011ad425787b9dadb",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Number of in-flight blobs is too high i-011ad425787b9dadb at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "Number of In-Flight Blobs is Too High",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-011ad425787b9dadb",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "72",
+                  "description": "Host: i-0d19efcaba051c432\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-0d19efcaba051c432",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Number of in-flight blobs is too high i-0d19efcaba051c432 at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "Number of In-Flight Blobs is Too High",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0d19efcaba051c432",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-02T12:19:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "72",
+                  "description": "Host: i-04173b6eee78f07b5\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-04173b6eee78f07b5",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Number of in-flight blobs is too high i-04173b6eee78f07b5 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "Number of In-Flight Blobs is Too High",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-04173b6eee78f07b5",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-07T14:18:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "72",
+                  "description": "Host: i-050b71d0f8fa1a2c8\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-050b71d0f8fa1a2c8",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Number of in-flight blobs is too high i-050b71d0f8fa1a2c8 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "Number of In-Flight Blobs is Too High",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-050b71d0f8fa1a2c8",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "__dashboardUid__": "felyiwu9uwao0d",
+              "__panelId__": "72",
+              "description": "Host: {{ index $labels \"host\" }}\nEnvironment: {{ index $labels \"environment\" }}\n\nThis likely indicates an issue with Celestia Node responsiveness.\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels \"host\" }}",
+              "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+              "summary": "Number of in-flight blobs is too high {{ index $labels \"host\" }} at {{ index $labels \"deployment_name\" }}"
+            },
+            "evaluationTime": 5.007295305,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "severity": "critical"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Number of In-Flight Blobs is Too High",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":900,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket:  \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop: v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e\\n    r._measurement == \\\"sov_rollup_num_of_in_flight_blobs\\\"\\n    and (r.deployment_name == \\\"relay-mainnet-01\\\" or r.deployment_name == \\\"relay-devnet-01\\\")\\n    and r._field == \\\"num_of_in_flight_batch_blobs\\\"\\n  )\\n  |\\u003e last()\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"params\":[],\"type\":\"max\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"max\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[8],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 4
+            },
+            "totalsFiltered": {
+              "normal": 4
+            },
+            "type": "alerting",
+            "uid": "dfefbx7gzg83kd"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-12-07T14:16:30Z",
+                "annotations": {
+                  "dashboard_url": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?orgId=1&from=now-30m&to=now&var-host=i-011ad425787b9dadb&var-agg_func=p99",
+                  "description": "The rate of Celestia blocks including a rollup blob is below 60%. This may indicate a celestia node issue, or an actual outage. You can check the Celestia status here: https://status.celestia.org/ and here https://status.quicknode.com/\n\nHost: i-011ad425787b9dadb\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Celestia Blobs aren't Landing on DA Frequently\ni-011ad425787b9dadb at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "Celestia API Blob Count is below .60",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-011ad425787b9dadb",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "dashboard_url": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?orgId=1&from=now-30m&to=now&var-host=i-026d5e5bdc28ee31b&var-agg_func=p99",
+                  "description": "The rate of Celestia blocks including a rollup blob is below 60%. This may indicate a celestia node issue, or an actual outage. You can check the Celestia status here: https://status.celestia.org/ and here https://status.quicknode.com/\n\nHost: i-026d5e5bdc28ee31b\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Celestia Blobs aren't Landing on DA Frequently\ni-026d5e5bdc28ee31b at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "Celestia API Blob Count is below .60",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-026d5e5bdc28ee31b",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "dashboard_url": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?orgId=1&from=now-30m&to=now&var-host=i-0d19efcaba051c432&var-agg_func=p99",
+                  "description": "The rate of Celestia blocks including a rollup blob is below 60%. This may indicate a celestia node issue, or an actual outage. You can check the Celestia status here: https://status.celestia.org/ and here https://status.quicknode.com/\n\nHost: i-0d19efcaba051c432\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Celestia Blobs aren't Landing on DA Frequently\ni-0d19efcaba051c432 at relay-devnet-01"
+                },
+                "labels": {
+                  "alertname": "Celestia API Blob Count is below .60",
+                  "deployment_name": "relay-devnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0d19efcaba051c432",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "dashboard_url": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?orgId=1&from=now-30m&to=now&var-host=i-04173b6eee78f07b5&var-agg_func=p99",
+                  "description": "The rate of Celestia blocks including a rollup blob is below 60%. This may indicate a celestia node issue, or an actual outage. You can check the Celestia status here: https://status.celestia.org/ and here https://status.quicknode.com/\n\nHost: i-04173b6eee78f07b5\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Celestia Blobs aren't Landing on DA Frequently\ni-04173b6eee78f07b5 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "Celestia API Blob Count is below .60",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-04173b6eee78f07b5",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:37:30Z",
+                "annotations": {
+                  "dashboard_url": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?orgId=1&from=now-30m&to=now&var-host=i-0bfecef59f751b272&var-agg_func=p99",
+                  "description": "The rate of Celestia blocks including a rollup blob is below 60%. This may indicate a celestia node issue, or an actual outage. You can check the Celestia status here: https://status.celestia.org/ and here https://status.quicknode.com/\n\nHost: i-0bfecef59f751b272\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Celestia Blobs aren't Landing on DA Frequently\ni-0bfecef59f751b272 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "Celestia API Blob Count is below .60",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0bfecef59f751b272",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-12-07T14:18:30Z",
+                "annotations": {
+                  "dashboard_url": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?orgId=1&from=now-30m&to=now&var-host=i-050b71d0f8fa1a2c8&var-agg_func=p99",
+                  "description": "The rate of Celestia blocks including a rollup blob is below 60%. This may indicate a celestia node issue, or an actual outage. You can check the Celestia status here: https://status.celestia.org/ and here https://status.quicknode.com/\n\nHost: i-050b71d0f8fa1a2c8\nEnvironment: sov-aws-dev\n\nThis likely indicates an issue with Celestia Node responsiveness.",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Celestia Blobs aren't Landing on DA Frequently\ni-050b71d0f8fa1a2c8 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "Celestia API Blob Count is below .60",
+                  "deployment_name": "relay-mainnet-01",
+                  "environment": "sov-aws-dev",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-050b71d0f8fa1a2c8",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "dashboard_url": "http://37.27.235.101:3000/d/ff2q1jcq486pse/sovereign-celestia-adapter?orgId=1&from=now-30m&to=now&var-host={{ index $labels \"host\" }}&var-agg_func=p99",
+              "description": "The rate of Celestia blocks including a rollup blob is below 60%. This may indicate a celestia node issue, or an actual outage. You can check the Celestia status here: https://status.celestia.org/ and here https://status.quicknode.com/\n\nHost: {{ index $labels \"host\" }}\nEnvironment: {{ index $labels \"environment\" }}\n\nThis likely indicates an issue with Celestia Node responsiveness.",
+              "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+              "summary": "Celestia Blobs aren't Landing on DA Frequently\n{{ index $labels \"host\" }} at {{ index $labels \"deployment_name\" }}"
+            },
+            "duration": 120,
+            "evaluationTime": 7.509276874,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "severity": "critical"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Celestia API Blob Count is below .60",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":900,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: v.timeRangeStart, stop:v.timeRangeStop)\\n  |\\u003e filter(fn: (r) =\\u003e\\n    (r.deployment_name == \\\"relay-mainnet-01\\\" or r.deployment_name == \\\"relay-devnet-01\\\") and\\n    r._measurement == \\\"sov_rollup_runner_counts\\\" and r._field == \\\"batches_c\\\"\\n  )\\n  |\\u003e map(fn: (r) =\\u003e ({\\n    r with _value: float(v: r._value) * 100.0\\n  }))\\n  |\\u003e aggregateWindow(every: 30s, fn: mean, createEmpty: false)\\n  |\\u003e movingAverage(n: 5)\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[60],\"type\":\"lt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 6
+            },
+            "totalsFiltered": {
+              "normal": 6
+            },
+            "type": "alerting",
+            "uid": "ffefcfmml03r4b"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-12-02T12:34:30Z",
+                "annotations": {
+                  "__dashboardUid__": "felyiwu9uwao0d",
+                  "__panelId__": "10",
+                  "datasource_uid": "del27k3a8i328f",
+                  "description": "Host: i-0bfecef59f751b272\nDeployment: relay-mainnet-01\nDashboard: http://grafana.sov-obs.xyz:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=i-0bfecef59f751b272",
+                  "ref_id": "A",
+                  "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+                  "summary": "Relay node is logging errors on relay-mainnet-01; please triage.\n\ni-0bfecef59f751b272 at relay-mainnet-01"
+                },
+                "labels": {
+                  "alertname": "Relay Node Logging Errors",
+                  "deployment_name": "relay-mainnet-01",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0bfecef59f751b272",
+                  "severity": "critical"
+                },
+                "state": "Normal (NoData)",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "__dashboardUid__": "felyiwu9uwao0d",
+              "__panelId__": "10",
+              "description": "Host: {{ index $labels \"host\" }}\nDeployment: {{ index $labels \"deployment_name\" }}\nDashboard: http://grafana.sov-obs.xyz:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels \"host\" }}",
+              "runbook_url": "https://www.notion.so/sovlabs/Celestia-Node-Problems-30647ef6566b800f87b5f756591661fe",
+              "summary": "Relay node is logging errors on {{ index $labels \"deployment_name\" }}; please triage.\n\n{{ index $labels \"host\" }} at {{ index $labels \"deployment_name\" }}"
+            },
+            "evaluationTime": 0.643669658,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "severity": "critical"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Relay Node Logging Errors",
+            "query": "sum by (host, deployment_name) (count_over_time({deployment_name=~\"relay-mainnet-01|relay-devnet-01\", level=\"ERROR\"} != \"503 Service Unavailable\" != \"relayer not selected and no default one\" != \"oracle gas not set for domain\" != \"Status code: 500 Internal Server Error\" != `Error serializing response: Error(\\\"Memory capacity exceeded\\\", line: 0, column: 0)` != \"Status code: 501 Not Implemented\" [15m]))",
+            "state": "inactive",
+            "totals": {
+              "normal": 1
+            },
+            "totalsFiltered": {
+              "normal": 1
+            },
+            "type": "alerting",
+            "uid": "afefxh8u400sgf"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "__dashboardUid__": "jawhiqweuh2",
+                  "__panelId__": "89",
+                  "description": "Deployment: relay-devnet-01\nThe cluster service has not written a cluster_changed heartbeat in over 2 minutes; it may be down or unable to reach InfluxDB.\n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux",
+                  "runbook_url": "https://www.notion.so/sovlabs/Cluster-service-36b47ef6566b80faa8f0c2a910e98474",
+                  "summary": "relay-devnet-01 cluster service is down - no heartbeat for over 2 minutes"
+                },
+                "labels": {
+                  "alertname": "Cluster Service is down",
+                  "deployment_name": "relay-devnet-01",
+                  "grafana_folder": "Sovereign Rollups",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "__dashboardUid__": "jawhiqweuh2",
+                  "__panelId__": "89",
+                  "description": "Deployment: relay-mainnet-01\nThe cluster service has not written a cluster_changed heartbeat in over 2 minutes; it may be down or unable to reach InfluxDB.\n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux",
+                  "runbook_url": "https://www.notion.so/sovlabs/Cluster-service-36b47ef6566b80faa8f0c2a910e98474",
+                  "summary": "relay-mainnet-01 cluster service is down - no heartbeat for over 2 minutes"
+                },
+                "labels": {
+                  "alertname": "Cluster Service is down",
+                  "deployment_name": "relay-mainnet-01",
+                  "grafana_folder": "Sovereign Rollups",
+                  "severity": "critical"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "__dashboardUid__": "jawhiqweuh2",
+              "__panelId__": "89",
+              "description": "Deployment: {{ index $labels \"deployment_name\" }}\nThe cluster service has not written a cluster_changed heartbeat in over 2 minutes; it may be down or unable to reach InfluxDB.\n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux",
+              "runbook_url": "https://www.notion.so/sovlabs/Cluster-service-36b47ef6566b80faa8f0c2a910e98474",
+              "summary": "{{ index $labels \"deployment_name\" }} cluster service is down - no heartbeat for over 2 minutes"
+            },
+            "evaluationTime": 1.262059961,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "severity": "critical"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Cluster Service is down",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":900,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"import \\\"array\\\"\\n\\nbaseline = array.from(rows: [{deployment_name: \\\"relay-mainnet-01\\\"}, {deployment_name: \\\"relay-devnet-01\\\"}])\\n  |\\u003e map(fn: (r) =\\u003e ({ deployment_name: r.deployment_name, _time: 1970-01-01T00:00:00Z, _value: 0.0 }))\\n\\nactual = from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: -15m)\\n  |\\u003e filter(fn: (r) =\\u003e r[\\\"_measurement\\\"] == \\\"sov_proxy_cluster_update\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r.environment == \\\"sov-aws-dev\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r.deployment_name == \\\"relay-mainnet-01\\\" or r.deployment_name == \\\"relay-devnet-01\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r[\\\"_field\\\"] == \\\"cluster_changed\\\")\\n  |\\u003e map(fn: (r) =\\u003e ({ deployment_name: r.deployment_name, _time: r._time, _value: 0.0 }))\\n\\nunion(tables: [baseline, actual])\\n  |\\u003e group(columns: [\\\"deployment_name\\\"])\\n  |\\u003e map(fn: (r) =\\u003e ({ r with _value: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0 }))\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"B\"]},\"reducer\":{\"params\":[],\"type\":\"min\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"min\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[120],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"params\":[],\"type\":\"last\"},\"type\":\"query\"}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 2
+            },
+            "totalsFiltered": {
+              "normal": 2
+            },
+            "type": "alerting",
+            "uid": "afn7m4ofglj40b"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-28T17:38:30Z",
+                "annotations": {
+                  "__dashboardUid__": "jawhiqweuh2",
+                  "__panelId__": "89",
+                  "datasource_uid": "",
+                  "description": "Host: \nDatabase: \nEnvironment: \n\n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host=",
+                  "ref_id": "",
+                  "summary": "The cluster has changed. This is not an error, but it requires acknowledgment that the cluster is healthy after the failover.  at "
+                },
+                "labels": {
+                  "alertname": "Cluster changed",
+                  "grafana_folder": "Sovereign Rollups",
+                  "severity": "warning"
+                },
+                "state": "Normal (NoData)",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "__dashboardUid__": "jawhiqweuh2",
+              "__panelId__": "89",
+              "description": "Host: {{ index $labels \"host\" }}\nDatabase: {{ index $labels \"db\" }}\nEnvironment: {{ index $labels \"environment\" }}\n{{ if index $labels \"deployment_name\" }}\nDeployment: {{ index $labels \"deployment_name\" }}\n{{ end }}\n\nDashboard: http://37.27.235.101:3000/d/sov-host-metrics/sovereign-host-metrics3a-telegraf-flux?var-host={{ index $labels \"host\" }}",
+              "summary": "The cluster has changed. This is not an error, but it requires acknowledgment that the cluster is healthy after the failover. {{ index $labels \"host\" }} at {{ index $labels \"deployment_name\" }}"
+            },
+            "evaluationTime": 3.757534042,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "severity": "warning"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Cluster changed",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":900,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"datasource\":{\"type\":\"influxdb\",\"uid\":\"febnee4svq96of\"},\"intervalMs\":1000,\"maxDataPoints\":43200,\"query\":\"from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: -1m)\\n  |\\u003e filter(fn: (r) =\\u003e r[\\\"_measurement\\\"] == \\\"sov_proxy_cluster_update\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r.deployment_name == \\\"relay-mainnet-01\\\" or r.deployment_name == \\\"relay-devnet-01\\\")\\n  |\\u003e filter(fn: (r) =\\u003e r[\\\"_field\\\"] == \\\"cluster_changed\\\")\\n  |\\u003e map(fn: (r) =\\u003e ({ r with _value: if r._value then 1.0 else 0.0 }))\\n  |\\u003e sum()\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[0],\"type\":\"gt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 1
+            },
+            "totalsFiltered": {
+              "normal": 1
+            },
+            "type": "alerting",
+            "uid": "cfn7omakh181sb"
+          },
+          {
+            "annotations": {
+              "description": "No snapshot initiation was logged for two hours, or the hourly script reported a failed/stalled snapshot or status-check failure.\nSnapshot initiations in last 2h: {{ $values.A.Value }}\nSnapshot health warnings in last 2h: {{ $values.B.Value }}\nCheck the backup node, cron, /mnt/logs/rollup-snapshot.log, and EBS snapshot states. A pending snapshot older than three hours warns unless a newer backup has completed.\nLoki: {job=\"rollup-snapshot\", deployment_name=\"relay-mainnet-01\"}",
+              "summary": "Relay Mainnet backups missing or unhealthy"
+            },
+            "evaluationTime": 0,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "alerttype": "backup",
+              "deployment_name": "relay-mainnet-01",
+              "severity": "warning"
+            },
+            "lastEvaluation": "0001-01-01T00:00:00Z",
+            "name": "Relay backup snapshots missing or unhealthy",
+            "query": "sum(count_over_time({job=\"rollup-snapshot\", deployment_name=\"relay-mainnet-01\"} |= \"EBS snapshot initiated:\" [2h])) or vector(0) | sum(count_over_time({job=\"rollup-snapshot\", deployment_name=\"relay-mainnet-01\"} |= \"WARNING: EBS snapshot health:\" [2h])) or vector(0)",
+            "state": "inactive",
+            "type": "alerting",
+            "uid": "relay-backup-snapshots"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-24T11:17:30Z",
+                "annotations": {
+                  "description": "No snapshot initiation was logged for two hours, or the hourly script reported a failed/stalled snapshot or status-check failure.\nSnapshot initiations in last 2h: 2\nSnapshot health warnings in last 2h: 0\nCheck the backup node, cron, /mnt/logs/rollup-snapshot.log, and EBS snapshot states. A pending snapshot older than three hours warns unless a newer backup has completed.\nLoki: {job=\"rollup-snapshot\", deployment_name=\"relay-devnet-01\"}",
+                  "summary": "Relay Devnet backups missing or unhealthy"
+                },
+                "labels": {
+                  "alertname": "Relay Devnet backup snapshots missing or unhealthy",
+                  "alerttype": "backup",
+                  "deployment_name": "relay-devnet-01",
+                  "grafana_folder": "Sovereign Rollups",
+                  "severity": "warning"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "description": "No snapshot initiation was logged for two hours, or the hourly script reported a failed/stalled snapshot or status-check failure.\nSnapshot initiations in last 2h: {{ $values.A.Value }}\nSnapshot health warnings in last 2h: {{ $values.B.Value }}\nCheck the backup node, cron, /mnt/logs/rollup-snapshot.log, and EBS snapshot states. A pending snapshot older than three hours warns unless a newer backup has completed.\nLoki: {job=\"rollup-snapshot\", deployment_name=\"relay-devnet-01\"}",
+              "summary": "Relay Devnet backups missing or unhealthy"
+            },
+            "evaluationTime": 8.78258309,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "alerttype": "backup",
+              "deployment_name": "relay-devnet-01",
+              "severity": "warning"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Relay Devnet backup snapshots missing or unhealthy",
+            "query": "sum(count_over_time({job=\"rollup-snapshot\", deployment_name=\"relay-devnet-01\"} |= \"EBS snapshot initiated:\" [2h])) or vector(0) | sum(count_over_time({job=\"rollup-snapshot\", deployment_name=\"relay-devnet-01\"} |= \"WARNING: EBS snapshot health:\" [2h])) or vector(0)",
+            "state": "inactive",
+            "totals": {
+              "normal": 1
+            },
+            "totalsFiltered": {
+              "normal": 1
+            },
+            "type": "alerting",
+            "uid": "relay-devnet-backup-snapshots"
+          },
+          {
+            "alerts": [
+              {
+                "activeAt": "2026-11-19T22:26:30Z",
+                "annotations": {
+                  "description": "PROTOTYPE \u2014 non-paging (Slack only). Projects when the rollup data partition reaches 99% used (1% free) from the net fill rate over the last 24h.\n\nHost: i-011ad425787b9dadb\nPartition: /mnt/rollup\nProjected hours to full: 469868\n\nProof-of-concept for predictive disk alerting; a production version would route to PagerDuty (Error). Linear extrapolation over 24h \u2014 sanity-check the disk trend before acting.",
+                  "summary": "PREDICTIVE PoC (non-paging): i-011ad425787b9dadb rollup partition projected to reach 99% used (1% free) in 469868h"
+                },
+                "labels": {
+                  "__grafana_autogenerated__": "true",
+                  "__grafana_receiver__": "Sovereign Slack",
+                  "alertname": "Disk Will Fill < 48h (predictive PoC) \u2014 rollup partition",
+                  "alerttype": "predictive",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-011ad425787b9dadb",
+                  "path": "/mnt/rollup"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-19T20:18:30Z",
+                "annotations": {
+                  "description": "PROTOTYPE \u2014 non-paging (Slack only). Projects when the rollup data partition reaches 99% used (1% free) from the net fill rate over the last 24h.\n\nHost: i-026d5e5bdc28ee31b\nPartition: /mnt/rollup\nProjected hours to full: 207175\n\nProof-of-concept for predictive disk alerting; a production version would route to PagerDuty (Error). Linear extrapolation over 24h \u2014 sanity-check the disk trend before acting.",
+                  "summary": "PREDICTIVE PoC (non-paging): i-026d5e5bdc28ee31b rollup partition projected to reach 99% used (1% free) in 207175h"
+                },
+                "labels": {
+                  "__grafana_autogenerated__": "true",
+                  "__grafana_receiver__": "Sovereign Slack",
+                  "alertname": "Disk Will Fill < 48h (predictive PoC) \u2014 rollup partition",
+                  "alerttype": "predictive",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-026d5e5bdc28ee31b",
+                  "path": "/mnt/rollup"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-19T23:55:30Z",
+                "annotations": {
+                  "description": "PROTOTYPE \u2014 non-paging (Slack only). Projects when the rollup data partition reaches 99% used (1% free) from the net fill rate over the last 24h.\n\nHost: i-0d19efcaba051c432\nPartition: /mnt/rollup\nProjected hours to full: 191600\n\nProof-of-concept for predictive disk alerting; a production version would route to PagerDuty (Error). Linear extrapolation over 24h \u2014 sanity-check the disk trend before acting.",
+                  "summary": "PREDICTIVE PoC (non-paging): i-0d19efcaba051c432 rollup partition projected to reach 99% used (1% free) in 191600h"
+                },
+                "labels": {
+                  "__grafana_autogenerated__": "true",
+                  "__grafana_receiver__": "Sovereign Slack",
+                  "alertname": "Disk Will Fill < 48h (predictive PoC) \u2014 rollup partition",
+                  "alerttype": "predictive",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0d19efcaba051c432",
+                  "path": "/mnt/rollup"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-24T17:16:30Z",
+                "annotations": {
+                  "description": "PROTOTYPE \u2014 non-paging (Slack only). Projects when the rollup data partition reaches 99% used (1% free) from the net fill rate over the last 24h.\n\nHost: i-04173b6eee78f07b5\nPartition: /mnt/rollup\nProjected hours to full: 14256\n\nProof-of-concept for predictive disk alerting; a production version would route to PagerDuty (Error). Linear extrapolation over 24h \u2014 sanity-check the disk trend before acting.",
+                  "summary": "PREDICTIVE PoC (non-paging): i-04173b6eee78f07b5 rollup partition projected to reach 99% used (1% free) in 14256h"
+                },
+                "labels": {
+                  "__grafana_autogenerated__": "true",
+                  "__grafana_receiver__": "Sovereign Slack",
+                  "alertname": "Disk Will Fill < 48h (predictive PoC) \u2014 rollup partition",
+                  "alerttype": "predictive",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-04173b6eee78f07b5",
+                  "path": "/mnt/rollup"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-24T22:05:30Z",
+                "annotations": {
+                  "description": "PROTOTYPE \u2014 non-paging (Slack only). Projects when the rollup data partition reaches 99% used (1% free) from the net fill rate over the last 24h.\n\nHost: i-050b71d0f8fa1a2c8\nPartition: /mnt/rollup\nProjected hours to full: 11006\n\nProof-of-concept for predictive disk alerting; a production version would route to PagerDuty (Error). Linear extrapolation over 24h \u2014 sanity-check the disk trend before acting.",
+                  "summary": "PREDICTIVE PoC (non-paging): i-050b71d0f8fa1a2c8 rollup partition projected to reach 99% used (1% free) in 11006h"
+                },
+                "labels": {
+                  "__grafana_autogenerated__": "true",
+                  "__grafana_receiver__": "Sovereign Slack",
+                  "alertname": "Disk Will Fill < 48h (predictive PoC) \u2014 rollup partition",
+                  "alerttype": "predictive",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-050b71d0f8fa1a2c8",
+                  "path": "/mnt/rollup"
+                },
+                "state": "Normal",
+                "value": ""
+              },
+              {
+                "activeAt": "2026-11-24T19:42:30Z",
+                "annotations": {
+                  "description": "PROTOTYPE \u2014 non-paging (Slack only). Projects when the rollup data partition reaches 99% used (1% free) from the net fill rate over the last 24h.\n\nHost: i-0bfecef59f751b272\nPartition: /mnt/rollup\nProjected hours to full: 16074\n\nProof-of-concept for predictive disk alerting; a production version would route to PagerDuty (Error). Linear extrapolation over 24h \u2014 sanity-check the disk trend before acting.",
+                  "summary": "PREDICTIVE PoC (non-paging): i-0bfecef59f751b272 rollup partition projected to reach 99% used (1% free) in 16074h"
+                },
+                "labels": {
+                  "__grafana_autogenerated__": "true",
+                  "__grafana_receiver__": "Sovereign Slack",
+                  "alertname": "Disk Will Fill < 48h (predictive PoC) \u2014 rollup partition",
+                  "alerttype": "predictive",
+                  "grafana_folder": "Sovereign Rollups",
+                  "host": "i-0bfecef59f751b272",
+                  "path": "/mnt/rollup"
+                },
+                "state": "Normal",
+                "value": ""
+              }
+            ],
+            "annotations": {
+              "description": "PROTOTYPE \u2014 non-paging (Slack only). Projects when the rollup data partition reaches 99% used (1% free) from the net fill rate over the last 24h.\n\nHost: {{ index $labels \"host\" }}\nPartition: {{ index $labels \"path\" }}\nProjected hours to full: {{ printf \"%.0f\" $values.B.Value }}\n\nProof-of-concept for predictive disk alerting; a production version would route to PagerDuty (Error). Linear extrapolation over 24h \u2014 sanity-check the disk trend before acting.",
+              "summary": "PREDICTIVE PoC (non-paging): {{ index $labels \"host\" }} rollup partition projected to reach 99% used (1% free) in {{ printf \"%.0f\" $values.B.Value }}h"
+            },
+            "duration": 3600,
+            "evaluationTime": 2.418763231,
+            "folderUid": "df6kjxqpvxvcwb",
+            "health": "ok",
+            "labels": {
+              "alerttype": "predictive"
+            },
+            "lastEvaluation": "2026-12-07T15:12:30Z",
+            "name": "Disk Will Fill < 48h (predictive PoC) \u2014 rollup partition",
+            "query": "[{\"refId\":\"A\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":86400,\"to\":0},\"datasourceUid\":\"febnee4svq96of\",\"model\":{\"datasource\":{\"type\":\"influxdb\",\"uid\":\"febnee4svq96of\"},\"intervalMs\":60000,\"maxDataPoints\":1000,\"query\":\"\\nimport \\\"date\\\"\\nimport \\\"join\\\"\\n\\npredictionStart = date.sub(d: 24h, from: now())\\n\\nhistory = from(bucket: \\\"sov-dev\\\")\\n  |\\u003e range(start: -30h)\\n  |\\u003e filter(fn: (r) =\\u003e\\n    r._measurement == \\\"disk\\\" and\\n    r._field == \\\"used_percent\\\" and\\n    (r.path =~ /rollup/ or r.path =~ /state/) and\\n    (r.deployment_name == \\\"relay-mainnet-01\\\" or\\n     r.deployment_name == \\\"relay-devnet-01\\\")\\n  )\\n  |\\u003e group(columns: [\\\"host\\\", \\\"path\\\"])\\n\\n// Latest below-5% timestamp + 6h, in nanoseconds.\\n// Zero means no below-5% reading in the lookback.\\ncutoffs = history\\n  |\\u003e reduce(\\n    identity: {cutoff_ns: 0},\\n    fn: (r, accumulator) =\\u003e ({\\n      cutoff_ns:\\n        if r._value \\u003c 5.0 and\\n           int(v: r._time) + 21600000000000 \\u003e accumulator.cutoff_ns\\n        then int(v: r._time) + 21600000000000\\n        else accumulator.cutoff_ns\\n    }),\\n  )\\n\\n// Exclude restore samples before averaging.\\nbase = join.inner(\\n  left: history,\\n  right: cutoffs,\\n  on: (l, r) =\\u003e l.host == r.host and l.path == r.path,\\n  as: (l, r) =\\u003e ({l with cutoff_ns: r.cutoff_ns}),\\n)\\n  |\\u003e filter(fn: (r) =\\u003e\\n    r._time \\u003e= predictionStart and\\n    int(v: r._time) \\u003e= r.cutoff_ns\\n  )\\n  |\\u003e aggregateWindow(every: 30m, fn: mean, createEmpty: false)\\n  |\\u003e group(columns: [\\\"host\\\", \\\"path\\\"])\\n  |\\u003e sort(columns: [\\\"_time\\\"])\\n\\nfirstv = base |\\u003e first()\\nlastv = base |\\u003e last()\\n\\njoin.inner(\\n  left: firstv,\\n  right: lastv,\\n  on: (l, r) =\\u003e l.host == r.host and l.path == r.path,\\n  as: (l, r) =\\u003e ({\\n    host: l.host,\\n    path: l.path,\\n    v0: l._value,\\n    v1: r._value,\\n    t0: l._time,\\n    t1: r._time\\n  }),\\n)\\n  |\\u003e map(fn: (r) =\\u003e {\\n    hours = float(v: int(v: r.t1) - int(v: r.t0)) / 3600000000000.0\\n    slope = if hours \\u003e= 1.0 then (r.v1 - r.v0) / hours else 0.0\\n\\n    return {\\n      host: r.host,\\n      path: r.path,\\n      _time: r.t1,\\n      _value:\\n        if hours \\u003e= 1.0 and slope \\u003e 0.0 and r.v1 \\u003c 99.0\\n        then (99.0 - r.v1) / slope\\n        else 1000000.0\\n    }\\n  })\\n\",\"refId\":\"A\"}},{\"refId\":\"B\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"A\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"reducer\":\"last\",\"refId\":\"B\",\"type\":\"reduce\"}},{\"refId\":\"C\",\"queryType\":\"\",\"relativeTimeRange\":{\"from\":0,\"to\":0},\"datasourceUid\":\"__expr__\",\"model\":{\"conditions\":[{\"evaluator\":{\"params\":[48],\"type\":\"lt\"},\"operator\":{\"type\":\"and\"},\"query\":{\"params\":[\"C\"]},\"reducer\":{\"type\":\"last\"}}],\"datasource\":{\"type\":\"__expr__\",\"uid\":\"__expr__\"},\"expression\":\"B\",\"intervalMs\":1000,\"maxDataPoints\":43200,\"refId\":\"C\",\"type\":\"threshold\"}}]",
+            "state": "inactive",
+            "totals": {
+              "normal": 6
+            },
+            "totalsFiltered": {
+              "normal": 6
+            },
+            "type": "alerting",
+            "uid": "bfqkum2idfoqob"
+          }
+        ],
+        "totals": {
+          "inactive": 16
+        }
+      }
+    ],
+    "totals": {
+      "inactive": 20
+    }
+  },
+  "status": "success"
+}

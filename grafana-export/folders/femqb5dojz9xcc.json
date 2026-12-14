@@ -1,0 +1,17 @@
+{
+  "canAdmin": false,
+  "canDelete": false,
+  "canEdit": false,
+  "canSave": false,
+  "created": "2025-05-23T07:09:40.857535067Z",
+  "createdBy": "Anonymous",
+  "hasAcl": false,
+  "id": 10,
+  "orgId": 1,
+  "title": "Sovereign",
+  "uid": "femqb5dojz9xcc",
+  "updated": "2025-05-23T07:09:40Z",
+  "updatedBy": "Anonymous",
+  "url": "/dashboards/f/femqb5dojz9xcc/sovereign",
+  "version": 1
+}

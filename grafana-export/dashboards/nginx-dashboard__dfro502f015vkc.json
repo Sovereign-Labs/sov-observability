@@ -1,0 +1,449 @@
+{
+  "dashboard": {
+    "annotations": {
+      "list": [
+        {
+          "builtIn": 1,
+          "datasource": {
+            "type": "grafana",
+            "uid": "-- Grafana --"
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "type": "dashboard"
+        }
+      ]
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 0,
+    "id": 50,
+    "links": [],
+    "panels": [
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "Time-derivative of nginx stub_status cumulative `requests` counter \u2014 one increment per HTTP/2 stream, i.e. one per gRPC call. Scraped by telegraf [[inputs.nginx]] every 10s. Counter resets on nginx restart are absorbed by nonNegative.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisCenteredZero": false,
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "reqps"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 9,
+          "w": 24,
+          "x": 0,
+          "y": 0
+        },
+        "id": 1,
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"nginx\" and r._field == \"requests\")\n  |> filter(fn: (r) => r.host == \"${host}\")\n  |> derivative(unit: 1s, nonNegative: true)\n  |> keep(columns: [\"_time\", \"_value\", \"host\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Requests per second (server-side TPS)",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "New TCP connections accepted per second (derivative of stub_status `accepts`). Should be ~0 in steady state with persistent HTTP/2 connections; sustained nonzero mid-run = clients reconnecting (keepalive exhaustion, worker recycling, agent restarts).",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisCenteredZero": false,
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true
+            },
+            "unit": "cps"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 9
+        },
+        "id": 2,
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"nginx\" and r._field == \"accepts\")\n  |> filter(fn: (r) => r.host == \"${host}\")\n  |> derivative(unit: 1s, nonNegative: true)\n  |> keep(columns: [\"_time\", \"_value\", \"host\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Connection churn (new conns/s)",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "derivative(accepts) \u2212 derivative(handled): connections nginx accepted but could not handle, i.e. worker_connections exhausted. Must be exactly 0 \u2014 anything else is a capacity alarm clients only see as connection resets.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisCenteredZero": false,
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "thresholdsStyle": {
+                "mode": "line"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            },
+            "unit": "cps"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 9
+        },
+        "id": 3,
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"nginx\" and (r._field == \"accepts\" or r._field == \"handled\"))\n  |> filter(fn: (r) => r.host == \"${host}\")\n  |> derivative(unit: 1s, nonNegative: true)\n  |> group()\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({_time: r._time, _value: r.accepts - r.handled, _field: \"dropped/s\"}))",
+            "refId": "A"
+          }
+        ],
+        "title": "Dropped connections/s",
+        "type": "timeseries"
+      }
+    ],
+    "preload": false,
+    "schemaVersion": 41,
+    "tags": [],
+    "templating": {
+      "list": [
+        {
+          "current": {
+            "text": "influxdb",
+            "value": "febnee4svq96of"
+          },
+          "description": "",
+          "name": "DS",
+          "options": [],
+          "query": "influxdb",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
+          "current": {
+            "text": "sov-loki",
+            "value": "del27k3a8i328f"
+          },
+          "name": "LOKI_DS",
+          "options": [],
+          "query": "loki",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
+          "current": {
+            "text": "sov-dev",
+            "value": "sov-dev"
+          },
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "definition": "buckets()",
+          "description": "",
+          "name": "bucket",
+          "options": [],
+          "query": {
+            "query": "buckets()"
+          },
+          "refresh": 1,
+          "regex": "",
+          "sort": 6,
+          "type": "query"
+        },
+        {
+          "current": {
+            "text": "nikolai-home-server",
+            "value": "nikolai-home-server"
+          },
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "definition": "import \"influxdata/influxdb/v1\"\nv1.tagValues(\n    bucket: v.bucket,\n    tag: \"host\",\n    predicate: (r) => true,\n    start: -1d\n)",
+          "description": "",
+          "name": "host",
+          "options": [],
+          "query": {
+            "query": "import \"influxdata/influxdb/v1\"\nv1.tagValues(\n    bucket: v.bucket,\n    tag: \"host\",\n    predicate: (r) => true,\n    start: -1d\n)"
+          },
+          "refresh": 1,
+          "regex": "",
+          "type": "query"
+        },
+        {
+          "allowCustomValue": false,
+          "current": {
+            "text": "p99",
+            "value": "p99"
+          },
+          "description": "Function used to aggregate the data. Raw means no aggregation",
+          "label": "Aggregation function",
+          "name": "agg_func",
+          "options": [
+            {
+              "selected": false,
+              "text": "raw",
+              "value": "raw"
+            },
+            {
+              "selected": false,
+              "text": "mean",
+              "value": "mean"
+            },
+            {
+              "selected": false,
+              "text": "median",
+              "value": "median"
+            },
+            {
+              "selected": false,
+              "text": "p90",
+              "value": "p90"
+            },
+            {
+              "selected": true,
+              "text": "p99",
+              "value": "p99"
+            },
+            {
+              "selected": false,
+              "text": "max",
+              "value": "max"
+            }
+          ],
+          "query": "raw,mean,median,p90,p99,max",
+          "type": "custom"
+        },
+        {
+          "auto": true,
+          "auto_count": 100,
+          "auto_min": "5s",
+          "current": {
+            "text": "$__auto",
+            "value": "$__auto"
+          },
+          "label": "Aggregation Interval",
+          "name": "agg_interval",
+          "options": [
+            {
+              "selected": false,
+              "text": "10s",
+              "value": "10s"
+            },
+            {
+              "selected": false,
+              "text": "30s",
+              "value": "30s"
+            },
+            {
+              "selected": false,
+              "text": "1m",
+              "value": "1m"
+            },
+            {
+              "selected": false,
+              "text": "10m",
+              "value": "10m"
+            },
+            {
+              "selected": false,
+              "text": "30m",
+              "value": "30m"
+            },
+            {
+              "selected": false,
+              "text": "1h",
+              "value": "1h"
+            },
+            {
+              "selected": false,
+              "text": "6h",
+              "value": "6h"
+            },
+            {
+              "selected": false,
+              "text": "12h",
+              "value": "12h"
+            },
+            {
+              "selected": false,
+              "text": "1d",
+              "value": "1d"
+            },
+            {
+              "selected": false,
+              "text": "7d",
+              "value": "7d"
+            },
+            {
+              "selected": false,
+              "text": "14d",
+              "value": "14d"
+            },
+            {
+              "selected": false,
+              "text": "30d",
+              "value": "30d"
+            }
+          ],
+          "query": "10s,30s,1m,10m,30m,1h,6h,12h,1d,7d,14d,30d",
+          "refresh": 2,
+          "type": "interval"
+        }
+      ]
+    },
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timepicker": {},
+    "timezone": "browser",
+    "title": "Nginx Dashboard",
+    "uid": "dfro502f015vkc",
+    "version": 4
+  },
+  "meta": {
+    "annotationsPermissions": {
+      "dashboard": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      },
+      "organization": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      }
+    },
+    "canAdmin": false,
+    "canDelete": false,
+    "canEdit": false,
+    "canSave": false,
+    "canStar": true,
+    "created": "2026-07-10T08:12:38Z",
+    "createdBy": "admin",
+    "expires": "0001-01-01T00:00:00Z",
+    "folderId": 9,
+    "folderTitle": "Under Construction",
+    "folderUid": "cemqb3nkyct1ce",
+    "folderUrl": "/dashboards/f/cemqb3nkyct1ce/under-construction",
+    "hasAcl": false,
+    "isFolder": false,
+    "provisioned": false,
+    "provisionedExternalId": "",
+    "slug": "nginx-dashboard",
+    "type": "db",
+    "updated": "2026-07-10T08:38:14Z",
+    "updatedBy": "ClaudeNikolaiView",
+    "url": "/d/dfro502f015vkc/nginx-dashboard",
+    "version": 4
+  }
+}

@@ -1,0 +1,52 @@
+apiVersion: 1
+contactPoints:
+    - orgId: 1
+      name: PagerDuty (Warning)
+      receivers:
+        - uid: ef31psf456tj4c
+          type: pagerduty
+          settings:
+            integrationKey: '[REDACTED]'
+            severity: warning
+          disableResolveMessage: false
+        - uid: ef6kmfcv8v20wf
+          type: slack
+          settings:
+            url: '[REDACTED]'
+          disableResolveMessage: false
+    - orgId: 1
+      name: PagerDuty Alerts (Critical)
+      receivers:
+        - uid: cf6kmfzk65l34c
+          type: slack
+          settings:
+            url: '[REDACTED]'
+          disableResolveMessage: false
+        - uid: ff31mxjnerf9cd
+          type: pagerduty
+          settings:
+            integrationKey: '[REDACTED]'
+          disableResolveMessage: false
+    - orgId: 1
+      name: PagerDuty Relay Devnet
+      receivers:
+        - uid: cg33imfi5eoe8f
+          type: slack
+          settings:
+            url: '[REDACTED]'
+          disableResolveMessage: false
+        - uid: dg33h68hcmneoa
+          type: pagerduty
+          settings:
+            integrationKey: '[REDACTED]'
+            severity: warning
+          disableResolveMessage: false
+    - orgId: 1
+      name: Sovereign Slack
+      receivers:
+        - uid: df6km6vpdxj40d
+          type: slack
+          settings:
+            url: '[REDACTED]'
+            username: grafana-alert
+          disableResolveMessage: false

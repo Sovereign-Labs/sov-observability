@@ -1,0 +1,17 @@
+{
+  "canAdmin": false,
+  "canDelete": false,
+  "canEdit": false,
+  "canSave": false,
+  "created": "2025-05-23T07:09:57.807379986Z",
+  "createdBy": "Anonymous",
+  "hasAcl": false,
+  "id": 11,
+  "orgId": 1,
+  "title": "Old",
+  "uid": "aemqb6acb6p6oe",
+  "updated": "2025-05-23T07:09:57Z",
+  "updatedBy": "Anonymous",
+  "url": "/dashboards/f/aemqb6acb6p6oe/old",
+  "version": 1
+}

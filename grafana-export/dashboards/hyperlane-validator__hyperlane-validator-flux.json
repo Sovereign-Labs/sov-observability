@@ -1,0 +1,760 @@
+{
+  "dashboard": {
+    "annotations": {
+      "list": []
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "id": 48,
+    "panels": [
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 0
+        },
+        "panels": [],
+        "title": "Checkpoint Signing",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "Unsigned checkpoint backlog. Should hover near 0. A rising, non-zero value means the validator is observing checkpoints faster than it signs them.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              }
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 1
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_latest_checkpoint\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.chain =~ /${chain:regex}/)\n  |> filter(fn: (r) => r.phase == \"validator_observed\" or r.phase == \"validator_processed\")\n  |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  |> group(columns: [\"chain\"])\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"phase\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({_time: r._time, chain: r.chain, _value: r.validator_observed - r.validator_processed}))\n  |> group(columns: [\"chain\"])",
+            "refId": "A"
+          }
+        ],
+        "title": "Checkpoint backlog (observed \u2212 processed)",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "Green 0, yellow >=1, red >=5 unsigned checkpoints.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "yellow",
+                  "value": 1
+                },
+                {
+                  "color": "red",
+                  "value": 5
+                }
+              ]
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 6,
+          "w": 12,
+          "x": 12,
+          "y": 1
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "area",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "value_and_name"
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_latest_checkpoint\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.chain =~ /${chain:regex}/)\n  |> filter(fn: (r) => r.phase == \"validator_observed\" or r.phase == \"validator_processed\")\n  |> group(columns: [\"chain\"])\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"phase\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({_time: r._time, chain: r.chain, _value: r.validator_observed - r.validator_processed}))\n  |> group(columns: [\"chain\"])\n  |> last()",
+            "refId": "A"
+          }
+        ],
+        "title": "Current backlog per chain",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "Two lines per chain. The gap between observed and processed is the backlog.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              }
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 9
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_latest_checkpoint\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.chain =~ /${chain:regex}/)\n  |> filter(fn: (r) => r.phase == \"validator_observed\" or r.phase == \"validator_processed\")\n  |> group(columns: [\"chain\", \"phase\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)",
+            "refId": "A"
+          }
+        ],
+        "title": "Latest checkpoint: observed vs processed",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "Signing activity. Flat at 0 while the chain produces blocks => validator stalled.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "bars",
+              "fillOpacity": 60,
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              }
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 9
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_latest_checkpoint\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.chain =~ /${chain:regex}/)\n  |> filter(fn: (r) => r.phase == \"validator_processed\")\n  |> group(columns: [\"chain\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: last, createEmpty: false)\n  |> difference(nonNegative: true)",
+            "refId": "A"
+          }
+        ],
+        "title": "Checkpoints signed per window",
+        "type": "timeseries"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 17
+        },
+        "panels": [],
+        "title": "Chain Sync Health",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "Block height reported by the RPC. A flat line means the RPC node is stuck.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              }
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 18
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_block_height\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.chain =~ /${chain:regex}/)\n  |> group(columns: [\"chain\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)",
+            "refId": "A"
+          }
+        ],
+        "title": "RPC block height",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "How far the indexer has synced. Should track RPC block height closely.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              }
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 18
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_contract_sync_block_height\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.chain =~ /${chain:regex}/)\n  |> group(columns: [\"chain\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)",
+            "refId": "A"
+          }
+        ],
+        "title": "Contract sync block height",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "Blocks advanced by the forward indexing cursor each window. 0 => indexing stalled.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              }
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 26
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_cursor_current_block\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.chain =~ /${chain:regex}/)\n  |> filter(fn: (r) => r.cursor_type == \"forward_sequenced\")\n  |> group(columns: [\"chain\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: last, createEmpty: false)\n  |> difference(nonNegative: true)",
+            "refId": "A"
+          }
+        ],
+        "title": "Cursor progress (forward_sequenced) per window",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "Wall-clock seconds since the indexing loop last ran. Climbing without resetting means the sync task is wedged.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              }
+            },
+            "unit": "s"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 26
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_contract_sync_liveness\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.chain =~ /${chain:regex}/)\n  |> group(columns: [\"chain\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: max, createEmpty: false)\n  |> map(fn: (r) => ({r with _value: float(v: uint(v: now())) / 1000000000.0 - r._value}))",
+            "refId": "A"
+          }
+        ],
+        "title": "Contract sync staleness (seconds since last loop)",
+        "type": "timeseries"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 34
+        },
+        "panels": [],
+        "title": "Logs",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "span_events_total has no chain label, so grouped by agent_id (validator-<chain>-<n>). Hyperlane suggests alerting if this exceeds ~1/hour.",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "bars",
+              "fillOpacity": 50,
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              }
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 35
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_span_events_total\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.event_level == \"error\")\n  |> filter(fn: (r) => r.agent_id =~ /${chain:regex}/)\n  |> group(columns: [\"agent_id\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: last, createEmpty: false)\n  |> difference(nonNegative: true)",
+            "refId": "A"
+          }
+        ],
+        "title": "Error log rate per window",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "bars",
+              "fillOpacity": 50,
+              "lineWidth": 1,
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              }
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 35
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull",
+              "max"
+            ],
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "influxdb",
+              "uid": "${DS}"
+            },
+            "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"hyperlane_span_events_total\")\n  |> filter(fn: (r) => r.agent == \"validator\")\n  |> filter(fn: (r) => r.event_level == \"warn\")\n  |> filter(fn: (r) => r.agent_id =~ /${chain:regex}/)\n  |> group(columns: [\"agent_id\"])\n  |> aggregateWindow(every: ${agg_interval}, fn: last, createEmpty: false)\n  |> difference(nonNegative: true)",
+            "refId": "A"
+          }
+        ],
+        "title": "Warning log rate per window",
+        "type": "timeseries"
+      }
+    ],
+    "refresh": "1m",
+    "schemaVersion": 39,
+    "tags": [
+      "hyperlane",
+      "validator"
+    ],
+    "templating": {
+      "list": [
+        {
+          "current": {},
+          "hide": 0,
+          "label": "Data source",
+          "name": "DS",
+          "query": "influxdb",
+          "refresh": 1,
+          "type": "datasource"
+        },
+        {
+          "current": {},
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "hide": 0,
+          "includeAll": false,
+          "label": "Bucket",
+          "multi": false,
+          "name": "bucket",
+          "query": {
+            "query": "buckets()"
+          },
+          "refresh": 1,
+          "type": "query"
+        },
+        {
+          "auto": true,
+          "auto_count": 50,
+          "current": {
+            "text": "1m",
+            "value": "1m"
+          },
+          "hide": 0,
+          "label": "Resolution",
+          "name": "agg_interval",
+          "options": [
+            {
+              "selected": false,
+              "text": "30s",
+              "value": "30s"
+            },
+            {
+              "selected": true,
+              "text": "1m",
+              "value": "1m"
+            },
+            {
+              "selected": false,
+              "text": "5m",
+              "value": "5m"
+            },
+            {
+              "selected": false,
+              "text": "10m",
+              "value": "10m"
+            },
+            {
+              "selected": false,
+              "text": "30m",
+              "value": "30m"
+            },
+            {
+              "selected": false,
+              "text": "1h",
+              "value": "1h"
+            }
+          ],
+          "query": "30s,1m,5m,10m,30m,1h",
+          "type": "interval"
+        },
+        {
+          "allValue": ".*",
+          "current": {},
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "hide": 0,
+          "includeAll": true,
+          "label": "Chain",
+          "multi": true,
+          "name": "chain",
+          "query": {
+            "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"${bucket}\", tag: \"chain\", predicate: (r) => r[\"_field\"] == \"hyperlane_latest_checkpoint\", start: -30d)"
+          },
+          "refresh": 2,
+          "type": "query"
+        }
+      ]
+    },
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "timezone": "",
+    "title": "Hyperlane Validator",
+    "uid": "hyperlane-validator-flux",
+    "version": 1
+  },
+  "meta": {
+    "annotationsPermissions": {
+      "dashboard": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      },
+      "organization": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      }
+    },
+    "canAdmin": false,
+    "canDelete": false,
+    "canEdit": false,
+    "canSave": false,
+    "canStar": true,
+    "created": "2026-06-03T12:44:48Z",
+    "createdBy": "admin",
+    "expires": "0001-01-01T00:00:00Z",
+    "folderId": 34,
+    "folderTitle": "Hyperlane",
+    "folderUid": "dfa64j9pi5erkc",
+    "folderUrl": "/dashboards/f/dfa64j9pi5erkc/hyperlane",
+    "hasAcl": false,
+    "isFolder": false,
+    "provisioned": false,
+    "provisionedExternalId": "",
+    "slug": "hyperlane-validator",
+    "type": "db",
+    "updated": "2026-06-03T12:44:48Z",
+    "updatedBy": "admin",
+    "url": "/d/hyperlane-validator-flux/hyperlane-validator",
+    "version": 1
+  }
+}
