@@ -3,6 +3,10 @@ services:
     image: prom/prometheus:v2.45.0
     volumes:
       - ./prometheus:/etc/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-remote-write-receiver
     ports:
       - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     extra_hosts:
@@ -120,6 +124,10 @@ services:
     volumes:
       - ./grafana-alloy/config.local.alloy:/etc/alloy/config.alloy
       - ./grafana-alloy/storage:/var/lib/alloy/data
+    environment:
+      - ROLLUP_METRICS_PORT=${ROLLUP_METRICS_PORT:-9845}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - monitoring-network
     command:

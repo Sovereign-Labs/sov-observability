@@ -31,6 +31,7 @@ A comprehensive observability stack for monitoring Sovereign rollups in developm
       --genesis-config-dir ../test-data/genesis/demo/celestia \
       --prometheus-exporter-bind=0.0.0.0:9845
    ```
+   Grafana Alloy scrapes `http://host.docker.internal:${ROLLUP_METRICS_PORT:-9845}/metrics` and remote-writes it to Prometheus. Set `ROLLUP_METRICS_PORT` if the rollup exposes metrics on another port.
 
 ## Available Commands
 

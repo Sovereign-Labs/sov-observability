@@ -41,12 +41,37 @@ otelcol.exporter.otlp "tempo" {
 otelcol.exporter.loki "default" {
   forward_to = [
     // loki.write.grafanacloud.receiver,
-    loki.write.local.receiver,
+    loki.process.add_hostname.receiver,
   ]
+}
+
+// Same label as the central config sets, so the dashboards' {host="$host"} Loki queries match.
+loki.process "add_hostname" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.static_labels {
+    values = {
+      host = "local",
+    }
+  }
 }
 
 loki.write "local" {
   endpoint {
         url = "http://loki:3100/loki/api/v1/push"
     }
+}
+
+// Rollup /metrics on the host -> local Prometheus
+prometheus.scrape "rollup" {
+  targets         = [{"__address__" = "host.docker.internal:" + coalesce(sys.env("ROLLUP_METRICS_PORT"), "9845")}]
+  job_name        = "demo-rollup"
+  scrape_interval = "5s"
+  forward_to      = [prometheus.remote_write.local.receiver]
+}
+
+prometheus.remote_write "local" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
 }

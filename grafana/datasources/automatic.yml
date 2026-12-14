@@ -19,6 +19,8 @@ datasources:
     isDefault: true
     jsonData:
       httpMethod: POST
+      # Must equal the scrape interval: Grafana derives $__rate_interval from it.
+      timeInterval: 5s
     readOnly: false
   - name: InfluxDb
     type: influxdb
