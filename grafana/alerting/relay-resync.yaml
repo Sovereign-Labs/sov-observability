@@ -1,6 +1,6 @@
 # Grafana alert rules for the relay release gate (dashboard uid relay_resync).
 # Reads bucket "acceptance", where the acceptance runner writes its run results and one
-# relay_resync_trigger point per call of rollup-starter's nightly relay-promote workflow.
+# relay_resync_trigger point per manual start request. The message field of a start carries the run ID.
 # Grafana expands $RELAY_RESYNC_INFLUX_UID (uid of the Flux InfluxDB datasource) when this
 # file is provisioned; to create the rules by hand, copy the queries and settings below.
 # Rules carry no receiver: they follow the notification policy. Routing is not stored in this
@@ -13,21 +13,27 @@ groups:
     folder: Relay
     interval: 5m
     rules:
-      - uid: relay_resync_did_not_run
-        title: Resync trigger did not run
+      - uid: relay_resync_stalled
+        title: Relay resync stalled
         condition: C
         data:
           - refId: A
-            relativeTimeRange: { from: 93600, to: 0 }
+            relativeTimeRange: { from: 604800, to: 0 }
             datasourceUid: $RELAY_RESYNC_INFLUX_UID
             model:
               refId: A
               query: |-
                 from(bucket: "acceptance")
-                  |> range(start: -26h)
-                  |> filter(fn: (r) => r._measurement == "relay_resync_trigger" and r._field == "value")
-                  |> group()
-                  |> count()
+                  |> range(start: -7d)
+                  |> filter(fn: (r) =>
+                    (r._measurement == "relay_resync_trigger" and r.outcome == "started" and r._field == "message" and r._value =~ /^[0-9a-f]{12}-resync-/) or
+                    (r._measurement == "acceptance_run" and r.preset == "resync" and r.repo == "rollup-starter" and r._field == "run_id"))
+                  |> group(columns: ["host", "_value"])
+                  |> sort(columns: ["_time"])
+                  |> last(column: "_time")
+                  |> filter(fn: (r) => r._measurement == "relay_resync_trigger")
+                  |> map(fn: (r) => ({_time: r._time, host: r.host, run: r._value, _value: (int(v: now()) - int(v: r._time)) / 1000000000}))
+                  |> group(columns: ["host", "run"])
           - refId: B
             datasourceUid: __expr__
             model: { refId: B, type: reduce, expression: A, reducer: last }
@@ -38,16 +44,13 @@ groups:
               type: threshold
               expression: B
               conditions:
-                - evaluator: { type: lt, params: [1] }
-        noDataState: Alerting
+                - evaluator: { type: gt, params: [93600] }
+        noDataState: OK
         execErrState: Alerting
         for: 0s
         annotations:
-          summary: No relay_resync_trigger point in the last 26h
-          description: >-
-            The relay-promote workflow in rollup-starter did not run (check its Actions runs; GitHub
-            disables schedules after 60 days without repository activity), could not reach the runner
-            (failed run, Slack), or the runner cannot write to InfluxDB (journalctl -u acceptance-server).
+          summary: Relay resync started over 26 hours ago without a matching result
+          description: Check the acceptance-server journal, InfluxDB writes and the Relay resync workflow.
         labels:
           service: relay-resync
       - uid: relay_resync_failed

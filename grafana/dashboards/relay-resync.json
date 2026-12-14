@@ -12,7 +12,7 @@
       }
     ]
   },
-  "description": "Nightly relay release gate (rollup-starter relay-promote workflow calling the Hetzner acceptance runner), and acceptance run results.",
+  "description": "Manual Relay genesis validations and acceptance run results.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
@@ -21,7 +21,7 @@
     {
       "type": "stat",
       "title": "Last trigger",
-      "description": "Time since the last relay_resync_trigger point. Red after 26h: the relay-promote workflow in rollup-starter did not run or could not reach the runner, or the runner cannot write to InfluxDB.",
+      "description": "Time since the last manual request. Idle periods are expected.",
       "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
       "datasource": { "type": "influxdb", "uid": "${DS}" },
       "targets": [
@@ -39,9 +39,7 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "orange", "value": 90000 },
-              { "color": "red", "value": 93600 }
+              { "color": "text", "value": null }
             ]
           }
         },
@@ -135,7 +133,7 @@
     {
       "type": "stat",
       "title": "Days since last successful resync",
-      "description": "Grows legitimately while relay/sdk-upgrade has nothing new; see Pending promotion.",
+      "description": "Grows legitimately while relay/sdk-upgrade has nothing new; see Attempts since success.",
       "gridPos": { "h": 5, "w": 4, "x": 16, "y": 0 },
       "datasource": { "type": "influxdb", "uid": "${DS}" },
       "targets": [
@@ -165,7 +163,7 @@
     },
     {
       "type": "stat",
-      "title": "Pending promotion",
+      "title": "Attempts since success",
       "description": "Resyncs started (trigger outcome started) since the last successful resync: attempts relay/sdk-upgrade has needed so far.",
       "gridPos": { "h": 5, "w": 4, "x": 20, "y": 0 },
       "datasource": { "type": "influxdb", "uid": "${DS}" },
@@ -203,7 +201,7 @@
     {
       "type": "state-timeline",
       "title": "Trigger history, 30 days",
-      "description": "One cell per night, 22:00 to 22:00 UTC (the workflow is scheduled at 22:00 UTC; GitHub may start it late), coloured by the last trigger outcome in it. \"did not run\" means no point that night.",
+      "description": "Last manual trigger outcome per UTC day. Idle days require no action.",
       "gridPos": { "h": 5, "w": 24, "x": 0, "y": 5 },
       "datasource": { "type": "influxdb", "uid": "${DS}" },
       "timeFrom": "30d",
@@ -211,7 +209,7 @@
         {
           "datasource": { "type": "influxdb", "uid": "${DS}" },
           "refId": "A",
-          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field == \"value\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> map(fn: (r) => ({_start: r._start, _stop: r._stop, _time: r._time, _value: r.outcome}))\n  |> aggregateWindow(every: 1d, offset: 22h, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, outcome: if exists r._value then r._value else \"did not run\"}))"
+          "query": "from(bucket: \"${bucket}\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"relay_resync_trigger\" and r._field == \"value\")\n  |> group()\n  |> sort(columns: [\"_time\"])\n  |> map(fn: (r) => ({_start: r._start, _stop: r._stop, _time: r._time, _value: r.outcome}))\n  |> aggregateWindow(every: 1d, fn: last, createEmpty: true, timeSrc: \"_start\")\n  |> map(fn: (r) => ({_time: r._time, outcome: if exists r._value then r._value else \"idle\"}))"
         }
       ],
       "fieldConfig": {
@@ -228,7 +226,7 @@
                 "error": { "color": "red", "index": 2 },
                 "running": { "color": "purple", "index": 5 },
                 "promote": { "color": "dark-green", "index": 6 },
-                "did not run": { "color": "#3d3d3d", "index": 3 }
+                "idle": { "color": "#3d3d3d", "index": 3 }
               }
             }
           ]
