@@ -89,6 +89,7 @@ prometheus.scrape "rollup" {
   targets         = [{"__address__" = "host.docker.internal:" + coalesce(sys.env("ROLLUP_METRICS_PORT"), "9845")}]
   job_name        = "demo-rollup"
   scrape_interval = "5s"
+  scrape_timeout  = "4s"
   forward_to      = [prometheus.remote_write.sov_prometheus.receiver]
 }
 
