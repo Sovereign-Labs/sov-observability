@@ -1,11 +1,9 @@
 global:
-  scrape_interval: 15s
+  scrape_interval: 5s
 
 scrape_configs:
   - job_name: 'prometheus'
     static_configs:
       - targets: [ 'localhost:9090' ]
 
-  - job_name: 'demo-rollup'
-    static_configs:
-      - targets: [ 'host.docker.internal:9845' ]
+# Rollup metrics are scraped by Grafana Alloy and remote-written here (grafana-alloy/config.local.alloy).
