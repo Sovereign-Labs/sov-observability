@@ -1,0 +1,59 @@
+name: relay-resync-sandbox
+services:
+  prometheus:
+    image: prom/prometheus:v3.13.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=48h
+      - --web.enable-remote-write-receiver
+    configs:
+      - source: prometheus
+        target: /etc/prometheus/prometheus.yml
+    ports:
+      - "127.0.0.1:19090:9090"
+    volumes:
+      - replay-data:/prometheus
+
+  alloy:
+    image: grafana/alloy:v1.11.3
+    network_mode: host
+    command: ["run", "--server.http.listen-addr=127.0.0.1:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    environment:
+      RELAY_RUNNER_ID: sandbox
+      RELAY_PROMETHEUS_WRITE_URL: http://127.0.0.1:19090/api/v1/write
+    volumes:
+      - ./grafana-alloy/relay-resync.alloy:/etc/alloy/config.alloy:ro
+    depends_on: [prometheus]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports:
+      - "127.0.0.1:13000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${SANDBOX_GRAFANA_PASSWORD:?Set a sandbox Grafana password}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    configs:
+      - source: datasource
+        target: /etc/grafana/provisioning/datasources/replay.yml
+    volumes:
+      - ./grafana/dashboards/dashboard.yml:/etc/grafana/provisioning/dashboards/dashboard.yml:ro
+      - ./grafana/dashboards/relay-resync-prometheus.json:/etc/grafana/provisioning/dashboards/relay-resync-prometheus.json:ro
+    depends_on: [prometheus]
+
+configs:
+  prometheus:
+    content: "scrape_configs: []"
+  datasource:
+    content: |
+      apiVersion: 1
+      datasources:
+        - name: prometheus
+          uid: provisioned_prometheus_sov
+          type: prometheus
+          access: proxy
+          url: http://prometheus:9090
+          isDefault: true
+
+volumes:
+  replay-data:

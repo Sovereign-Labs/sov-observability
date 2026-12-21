@@ -1,0 +1,125 @@
+# Prometheus versions of the relay release gate alerts in relay-resync.yaml, for when
+# InfluxDB is retired. They read the acceptance runner exporter scraped as job
+# "relay-resync" (grafana-alloy/relay-resync.alloy); one alert instance fires per runner
+# (instance label). Grafana expands $RELAY_RESYNC_PROMETHEUS_UID (uid of the Prometheus
+# datasource that receives the runner metrics) when this file is provisioned; to create the
+# rules by hand, copy the queries and settings below.
+# Do not provision both this file and relay-resync.yaml for the same runner, or every
+# event alerts twice.
+# Rules carry no receiver: they follow the notification policy. Routing is not stored in this
+# repo, so before creating them check which policy delivers the rollup alerts to their contact
+# point and add the labels it matches on next to `service: relay-resync`.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: relay-resync-prometheus
+    folder: Relay
+    interval: 5m
+    rules:
+      - uid: relay_resync_prom_stalled
+        title: Relay resync stalled
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: $RELAY_RESYNC_PROMETHEUS_UID
+            model:
+              refId: A
+              instant: true
+              # Seconds since the latest started request, unless a release resync has
+              # finished since. A started request carries its run's start time, so its
+              # result is never older than the request.
+              expr: |-
+                (time() - relay_resync_last_trigger_timestamp_seconds{job="relay-resync",outcome="started"})
+                unless on(job, instance)
+                (acceptance_last_run_finished_timestamp_seconds{job="relay-resync",preset="resync",repo="rollup-starter"}
+                  >= on(job, instance)
+                  relay_resync_last_trigger_timestamp_seconds{job="relay-resync",outcome="started"})
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [93600] }
+        noDataState: OK
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: Relay resync started over 26 hours ago without a matching result
+          description: Check the acceptance-server journal on {{ $labels.instance }} and the Relay resync workflow.
+        labels:
+          service: relay-resync
+      - uid: relay_resync_prom_failed
+        title: Resync trigger or run failed
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 86400, to: 0 }
+            datasourceUid: $RELAY_RESYNC_PROMETHEUS_UID
+            model:
+              refId: A
+              instant: true
+              # Rejected requests (busy runner, held run lock, start failure) plus failed
+              # release resyncs over 24 hours. Both counters are exported at zero before
+              # their first event, so the first one is caught.
+              expr: |-
+                sum by (job, instance) (increase(relay_resync_triggers_total{job="relay-resync",outcome="error"}[24h]))
+                + sum by (job, instance) (increase(acceptance_runs_total{job="relay-resync",preset="resync",repo="rollup-starter",outcome="failure"}[24h]))
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                # increase() extrapolates; one event can read slightly below 1.
+                - evaluator: { type: gt, params: [0.5] }
+        noDataState: OK
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: Relay resync trigger error or resync run failure in the last 24h
+          description: See the Trigger log and Run log panels of the Relay Genesis Replay · Prometheus dashboard (uid relay-resync-prometheus) for {{ $labels.instance }}.
+        labels:
+          service: relay-resync
+      - uid: relay_resync_prom_exporter_down
+        title: Relay resync exporter unreachable
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: $RELAY_RESYNC_PROMETHEUS_UID
+            model:
+              refId: A
+              instant: true
+              # InfluxDB received pushes; Prometheus pulls. While the scrape fails the series
+              # above go stale and the other rules cannot fire, so alert on the scrape itself.
+              expr: up{job="relay-resync"}
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        # Alloy stops sending up{} when it is down itself; NoData catches that case.
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 30m
+        annotations:
+          summary: Prometheus has not scraped the acceptance runner exporter for 30 minutes
+          description: Check the acceptance-server service and Alloy on {{ $labels.instance }}. Resync alerts cannot fire meanwhile.
+        labels:
+          service: relay-resync
