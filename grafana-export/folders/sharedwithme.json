@@ -1,0 +1,34 @@
+{
+  "canAdmin": false,
+  "canDelete": false,
+  "canEdit": false,
+  "canSave": false,
+  "created": "0001-01-01T00:00:00Z",
+  "createdBy": "Anonymous",
+  "hasAcl": false,
+  "id": -1,
+  "orgId": 0,
+  "parents": [
+    {
+      "canAdmin": false,
+      "canDelete": false,
+      "canEdit": false,
+      "canSave": false,
+      "created": "0001-01-01T00:00:00Z",
+      "createdBy": "Anonymous",
+      "hasAcl": false,
+      "id": -1,
+      "orgId": 0,
+      "title": "Shared with me",
+      "uid": "sharedwithme",
+      "updated": "0001-01-01T00:00:00Z",
+      "updatedBy": "Anonymous",
+      "url": "/dashboards/f/sharedwithme/shared-with-me"
+    }
+  ],
+  "title": "Shared with me",
+  "uid": "sharedwithme",
+  "updated": "0001-01-01T00:00:00Z",
+  "updatedBy": "Anonymous",
+  "url": "/dashboards/f/sharedwithme/shared-with-me"
+}

@@ -1,0 +1,439 @@
+{
+  "_meta": {
+    "account_subdomain": "sovlabs",
+    "dumped_on": "2026-12-07",
+    "dumped_by_user_id": "PG9LBQP",
+    "source": "PagerDuty MCP connector, read-only browse_* tools",
+    "notes": [
+      "Null-valued fields are omitted.",
+      "Schedule layer times are in the schedule's own time_zone (America/Chicago), as returned by the per-schedule get.",
+      "Schedule layer array order is preserved exactly as the API returned it.",
+      "services[].status is runtime state (active/warning), not configuration.",
+      "event_orchestrations[].integrations[].parameters.routing_key is redacted; the new instance issues its own keys.",
+      "All six service-level orchestrations and the global orchestration of 'Test' have no rules and no catch-all actions."
+    ],
+    "not_included_because_the_connector_does_not_expose_it": [
+      "service integrations (type, vendor, integration keys, email addresses)",
+      "service settings: urgency rules, support hours, acknowledgement timeout, auto-resolve timeout, alert grouping, alert creation mode",
+      "user contact methods and notification rules",
+      "schedule overrides on legacy schedules",
+      "priorities, business services, service dependencies, maintenance windows",
+      "extensions, webhooks, tags, response plays, automation actions",
+      "account-level settings, SSO, API keys"
+    ]
+  },
+  "users": [
+    {"id": "PP5F2IZ", "name": "Blazej Kolad", "email": "blazej@sovlabs.io", "role": "admin", "time_zone": "Europe/Warsaw", "teams": []},
+    {"id": "PG9LBQP", "name": "Nikolai Golub", "email": "nikolai@sovlabs.io", "role": "admin", "time_zone": "Europe/Amsterdam", "teams": []},
+    {"id": "POHKDJY", "name": "Preston Evans", "email": "preston@sovlabs.io", "role": "owner", "time_zone": "America/Chicago", "job_title": "CTO", "teams": []},
+    {"id": "P491S4V", "name": "Ross Weir", "email": "ross@sovlabs.io", "role": "admin", "time_zone": "Australia/Melbourne", "teams": []},
+    {"id": "P7IPSGI", "name": "Theodore Bugnet", "email": "theodore@sovlabs.io", "role": "limited_user", "time_zone": "Europe/London", "teams": []}
+  ],
+  "teams": [],
+  "services": [
+    {
+      "id": "P0PKJT0",
+      "name": "Default Mobilization",
+      "description": "Ensures a default group can always be mobilized, even when the impacted service is unknown. Automatically applied when no technical service is identified.",
+      "escalation_policy": {"id": "PRXDHYO", "name": "Default Mobilization EP"},
+      "teams": [],
+      "status": "active"
+    },
+    {
+      "id": "PKL96AX",
+      "name": "Default Service",
+      "description": "Your first service - describe what this service is monitoring and any information that will help responders.\n\nFor example: What is the SLA of this service? Where are the runbooks for this service stored? What tier level is this service?",
+      "escalation_policy": {"id": "P6JJGZ5", "name": "Default"},
+      "teams": [],
+      "status": "active"
+    },
+    {
+      "id": "PE6BGLF",
+      "name": "Relay Devnet",
+      "escalation_policy": {"id": "POANQ7D", "name": "Relay Mainnet - Level1"},
+      "teams": [],
+      "status": "active"
+    },
+    {
+      "id": "PUVCFJ1",
+      "name": "Relay Hyperlane Bridge",
+      "escalation_policy": {"id": "P6HKLLG", "name": "Relay Oracle-ep"},
+      "teams": [],
+      "status": "active"
+    },
+    {
+      "id": "P9C0KGT",
+      "name": "Relay Mainnet",
+      "escalation_policy": {"id": "POANQ7D", "name": "Relay Mainnet - Level1"},
+      "teams": [],
+      "status": "warning"
+    },
+    {
+      "id": "PXGCXB5",
+      "name": "Relay Oracle",
+      "description": "An oracle service we operate for Relay as part of their oracle set. The application is developed by Relay.",
+      "escalation_policy": {"id": "P6HKLLG", "name": "Relay Oracle-ep"},
+      "teams": [],
+      "status": "active"
+    }
+  ],
+  "escalation_policies": [
+    {
+      "id": "P6JJGZ5",
+      "name": "Default",
+      "num_loops": 0,
+      "on_call_handoff_notifications": "if_has_services",
+      "escalation_rules": [
+        {
+          "id": "PA4Y483",
+          "escalation_delay_in_minutes": 30,
+          "targets": [{"id": "POHKDJY", "type": "user_reference", "summary": "Preston Evans"}]
+        }
+      ],
+      "services": [{"id": "PKL96AX", "summary": "Default Service"}],
+      "teams": [],
+      "html_url": "https://sovlabs.pagerduty.com/escalation_policies/P6JJGZ5",
+      "created_at": "2025-11-03T15:18:23-06:00",
+      "updated_at": "2025-11-03T15:18:23-06:00"
+    },
+    {
+      "id": "PRXDHYO",
+      "name": "Default Mobilization EP",
+      "description": "Defines how responders are notified when the Default Mobilization service is triggered. Automatically used when no technical service is identified.",
+      "num_loops": 0,
+      "on_call_handoff_notifications": "if_has_services",
+      "escalation_rules": [
+        {
+          "id": "PQCD65I",
+          "escalation_delay_in_minutes": 30,
+          "targets": [{"id": "PSI1NGG", "type": "schedule_v3_reference", "summary": "Default Mobilization Schedule"}]
+        }
+      ],
+      "services": [{"id": "P0PKJT0", "summary": "Default Mobilization"}],
+      "teams": [],
+      "html_url": "https://sovlabs.pagerduty.com/escalation_policies/PRXDHYO",
+      "created_at": "2026-10-01T08:31:05-05:00",
+      "updated_at": "2026-10-01T08:31:05-05:00"
+    },
+    {
+      "id": "POANQ7D",
+      "name": "Relay Mainnet - Level1",
+      "description": "",
+      "num_loops": 0,
+      "on_call_handoff_notifications": "if_has_services",
+      "escalation_rules": [
+        {
+          "id": "P3NGLJ6",
+          "escalation_delay_in_minutes": 15,
+          "targets": [{"id": "P2JL852", "type": "schedule_reference", "summary": "Relay Mainnet"}]
+        },
+        {
+          "id": "PM72M6Q",
+          "escalation_delay_in_minutes": 15,
+          "targets": [{"id": "P9Z45D8", "type": "schedule_reference", "summary": "Escalation Policy"}]
+        },
+        {
+          "id": "PIXELU0",
+          "escalation_delay_in_minutes": 30,
+          "targets": [
+            {"id": "PP5F2IZ", "type": "user_reference", "summary": "Blazej Kolad"},
+            {"id": "POHKDJY", "type": "user_reference", "summary": "Preston Evans"}
+          ]
+        }
+      ],
+      "services": [
+        {"id": "PE6BGLF", "summary": "Relay Devnet"},
+        {"id": "P9C0KGT", "summary": "Relay Mainnet"}
+      ],
+      "teams": [],
+      "html_url": "https://sovlabs.pagerduty.com/escalation_policies/POANQ7D",
+      "created_at": "2025-11-03T15:29:59-06:00",
+      "updated_at": "2026-11-02T08:57:52-06:00"
+    },
+    {
+      "id": "P6HKLLG",
+      "name": "Relay Oracle-ep",
+      "num_loops": 0,
+      "on_call_handoff_notifications": "if_has_services",
+      "escalation_rules": [
+        {
+          "id": "PDR6KZW",
+          "escalation_delay_in_minutes": 30,
+          "targets": [{"id": "P491S4V", "type": "user_reference", "summary": "Ross Weir"}]
+        }
+      ],
+      "services": [
+        {"id": "PUVCFJ1", "summary": "Relay Hyperlane Bridge"},
+        {"id": "PXGCXB5", "summary": "Relay Oracle"}
+      ],
+      "teams": [],
+      "html_url": "https://sovlabs.pagerduty.com/escalation_policies/P6HKLLG",
+      "created_at": "2026-03-11T01:50:59-05:00",
+      "updated_at": "2026-03-11T01:50:59-05:00"
+    }
+  ],
+  "schedules": [
+    {
+      "id": "PSI1NGG",
+      "name": "Default Mobilization Schedule",
+      "kind": "shift_based",
+      "type": "schedule_v3",
+      "description": "Defines the on-call rotation for responders assigned to the Default Mobilization service. Automatically used when no technical service is identified.",
+      "time_zone": "America/Los_Angeles",
+      "teams": [],
+      "rotations": [],
+      "html_url": "https://sovlabs.pagerduty.com/schedules/PSI1NGG"
+    },
+    {
+      "id": "P9Z45D8",
+      "name": "Escalation Policy",
+      "kind": "legacy",
+      "description": "Timezone-aware escalation schedule (auto-managed)",
+      "time_zone": "America/Chicago",
+      "teams": [],
+      "users": [
+        {"id": "POHKDJY", "summary": "Preston Evans"},
+        {"id": "PG9LBQP", "summary": "Nikolai Golub"},
+        {"id": "P7IPSGI", "summary": "Theodore Bugnet"},
+        {"id": "P491S4V", "summary": "Ross Weir"},
+        {"id": "PP5F2IZ", "summary": "Blazej Kolad"}
+      ],
+      "schedule_layers": [
+        {
+          "id": "P4K5I8S",
+          "name": "AUS Shift (Escalation to EU)",
+          "start": "2026-03-05T15:56:49-06:00",
+          "rotation_virtual_start": "2026-03-05T22:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [
+            {"id": "PG9LBQP", "summary": "Nikolai Golub"},
+            {"id": "PP5F2IZ", "summary": "Blazej Kolad"},
+            {"id": "P7IPSGI", "summary": "Theodore Bugnet"}
+          ],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "22:00:00", "duration_seconds": 14400}]
+        },
+        {
+          "id": "P8WTIKF",
+          "name": "US Late (Escalation to Ross)",
+          "start": "2026-03-05T15:56:49-06:00",
+          "rotation_virtual_start": "2026-03-05T19:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [{"id": "P491S4V", "summary": "Ross Weir"}],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "19:00:00", "duration_seconds": 10800}]
+        },
+        {
+          "id": "P7A6WTA",
+          "name": "AUS Shift (Escalation to EU)",
+          "start": "2026-03-05T15:52:37-06:00",
+          "rotation_virtual_start": "2026-03-05T22:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [
+            {"id": "PG9LBQP", "summary": "Nikolai Golub"},
+            {"id": "PP5F2IZ", "summary": "Blazej Kolad"},
+            {"id": "P7IPSGI", "summary": "Theodore Bugnet"}
+          ],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "22:00:00", "duration_seconds": 14400}]
+        },
+        {
+          "id": "PP5EJA5",
+          "name": "US Early (Escalation to EU)",
+          "start": "2026-03-05T15:56:49-06:00",
+          "rotation_virtual_start": "2026-03-05T14:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [
+            {"id": "PG9LBQP", "summary": "Nikolai Golub"},
+            {"id": "PP5F2IZ", "summary": "Blazej Kolad"},
+            {"id": "P7IPSGI", "summary": "Theodore Bugnet"}
+          ],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "14:00:00", "duration_seconds": 18000}]
+        },
+        {
+          "id": "PO9UX60",
+          "name": "US Late (Escalation to Ross)",
+          "start": "2026-03-05T15:52:37-06:00",
+          "rotation_virtual_start": "2026-03-05T19:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [{"id": "P491S4V", "summary": "Ross Weir"}],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "19:00:00", "duration_seconds": 10800}]
+        },
+        {
+          "id": "PSF2KPV",
+          "name": "US Morning (Escalation to Preston)",
+          "start": "2026-03-05T15:56:49-06:00",
+          "rotation_virtual_start": "2026-03-05T08:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [{"id": "POHKDJY", "summary": "Preston Evans"}],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "08:00:00", "duration_seconds": 21600}]
+        },
+        {
+          "id": "PRIFXIQ",
+          "name": "US Early (Escalation to EU)",
+          "start": "2026-03-05T15:52:37-06:00",
+          "rotation_virtual_start": "2026-03-05T14:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [
+            {"id": "PG9LBQP", "summary": "Nikolai Golub"},
+            {"id": "PP5F2IZ", "summary": "Blazej Kolad"},
+            {"id": "P7IPSGI", "summary": "Theodore Bugnet"}
+          ],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "14:00:00", "duration_seconds": 18000}]
+        },
+        {
+          "id": "PWRQL1I",
+          "name": "EU Early (Escalation)",
+          "start": "2026-03-05T15:56:49-06:00",
+          "rotation_virtual_start": "2026-03-06T02:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [
+            {"id": "PP5F2IZ", "summary": "Blazej Kolad"},
+            {"id": "P7IPSGI", "summary": "Theodore Bugnet"},
+            {"id": "PG9LBQP", "summary": "Nikolai Golub"}
+          ],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "02:00:00", "duration_seconds": 21600}]
+        },
+        {
+          "id": "PVV3YXD",
+          "name": "EU Shift (Escalation)",
+          "start": "2026-03-05T15:52:37-06:00",
+          "rotation_virtual_start": "2026-03-06T02:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [
+            {"id": "PP5F2IZ", "summary": "Blazej Kolad"},
+            {"id": "P7IPSGI", "summary": "Theodore Bugnet"},
+            {"id": "PG9LBQP", "summary": "Nikolai Golub"}
+          ],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "02:00:00", "duration_seconds": 43200}]
+        },
+        {
+          "id": "PCBUEO9",
+          "name": "Eu Shift",
+          "start": "2026-03-05T13:00:00-06:00",
+          "rotation_virtual_start": "2026-03-05T13:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [
+            {"id": "PP5F2IZ", "summary": "Blazej Kolad"},
+            {"id": "P7IPSGI", "summary": "Theodore Bugnet"},
+            {"id": "PG9LBQP", "summary": "Nikolai Golub"},
+            {"id": "POHKDJY", "summary": "Preston Evans"},
+            {"id": "P491S4V", "summary": "Ross Weir"}
+          ],
+          "restrictions": []
+        }
+      ],
+      "html_url": "https://sovlabs.pagerduty.com/schedules/P9Z45D8"
+    },
+    {
+      "id": "P2JL852",
+      "name": "Relay Mainnet",
+      "kind": "legacy",
+      "description": "",
+      "time_zone": "America/Chicago",
+      "teams": [],
+      "users": [
+        {"id": "POHKDJY", "summary": "Preston Evans"},
+        {"id": "PG9LBQP", "summary": "Nikolai Golub"},
+        {"id": "POUATW8", "summary": "Leo Logvinov"},
+        {"id": "P7IPSGI", "summary": "Theodore Bugnet"},
+        {"id": "P491S4V", "summary": "Ross Weir"},
+        {"id": "PP5F2IZ", "summary": "Blazej Kolad"}
+      ],
+      "schedule_layers": [
+        {
+          "id": "PAD9126",
+          "name": "Weekday Primary EU shift",
+          "start": "2026-11-02T08:59:51-06:00",
+          "rotation_virtual_start": "2026-11-01T15:00:00-06:00",
+          "rotation_turn_length_seconds": 604800,
+          "users": [{"id": "P7IPSGI", "summary": "Theodore Bugnet"}],
+          "restrictions": [
+            {"type": "weekly_restriction", "start_day_of_week": 1, "start_time_of_day": "04:00:00", "duration_seconds": 43200},
+            {"type": "weekly_restriction", "start_day_of_week": 2, "start_time_of_day": "04:00:00", "duration_seconds": 43200},
+            {"type": "weekly_restriction", "start_day_of_week": 3, "start_time_of_day": "04:00:00", "duration_seconds": 43200},
+            {"type": "weekly_restriction", "start_day_of_week": 4, "start_time_of_day": "04:00:00", "duration_seconds": 43200},
+            {"type": "weekly_restriction", "start_day_of_week": 5, "start_time_of_day": "04:00:00", "duration_seconds": 43200}
+          ]
+        },
+        {
+          "id": "P218FKH",
+          "name": "AUS Shift",
+          "start": "2026-11-02T08:59:51-06:00",
+          "rotation_virtual_start": "2026-11-01T22:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [{"id": "P491S4V", "summary": "Ross Weir"}],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "22:00:00", "duration_seconds": 14400}]
+        },
+        {
+          "id": "P33JK6Y",
+          "name": "EU Shift",
+          "start": "2026-11-02T08:59:51-06:00",
+          "rotation_virtual_start": "2026-11-01T20:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [
+            {"id": "PG9LBQP", "summary": "Nikolai Golub"},
+            {"id": "PP5F2IZ", "summary": "Blazej Kolad"},
+            {"id": "P7IPSGI", "summary": "Theodore Bugnet"}
+          ],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "02:00:00", "duration_seconds": 43200}]
+        },
+        {
+          "id": "P6D7KIL",
+          "name": "US Shift",
+          "start": "2026-11-02T08:59:51-06:00",
+          "rotation_virtual_start": "2026-11-01T21:00:00-06:00",
+          "rotation_turn_length_seconds": 86400,
+          "users": [{"id": "POHKDJY", "summary": "Preston Evans"}],
+          "restrictions": [{"type": "daily_restriction", "start_time_of_day": "08:00:00", "duration_seconds": 50400}]
+        }
+      ],
+      "html_url": "https://sovlabs.pagerduty.com/schedules/P2JL852"
+    }
+  ],
+  "event_orchestrations": [
+    {
+      "id": "de0193b7-0c83-4944-bee0-8df6248c8679",
+      "name": "Test",
+      "integrations": [
+        {
+          "id": "02069dbb-d36e-41f8-893a-c45ee7f8a62e",
+          "label": "Test Default Integration",
+          "parameters": {"type": "global", "routing_key": "<redacted>"}
+        }
+      ],
+      "created_at": "2026-06-12T11:17:12Z",
+      "created_by": {"id": "P491S4V"},
+      "updated_at": "2026-06-12T11:17:12Z",
+      "updated_by": {"id": "P491S4V"},
+      "router": {
+        "sets": [
+          {
+            "id": "start",
+            "rules": [
+              {
+                "id": "d84c157d",
+                "conditions": [],
+                "actions": {"route_to": "PUVCFJ1"},
+                "disabled": false
+              }
+            ]
+          }
+        ],
+        "catch_all": {"actions": {"route_to": "unrouted"}},
+        "updated_at": "2026-06-12T11:18:13Z"
+      },
+      "global": {
+        "sets": [{"id": "start", "rules": []}],
+        "catch_all": {"actions": {}}
+      }
+    }
+  ],
+  "service_orchestrations": {
+    "P0PKJT0": {"sets": [{"id": "start", "rules": []}], "catch_all": {"actions": {}}},
+    "PKL96AX": {"sets": [{"id": "start", "rules": []}], "catch_all": {"actions": {}}},
+    "PE6BGLF": {"sets": [{"id": "start", "rules": []}], "catch_all": {"actions": {}}},
+    "PUVCFJ1": {"sets": [{"id": "start", "rules": []}], "catch_all": {"actions": {}}},
+    "P9C0KGT": {"sets": [{"id": "start", "rules": []}], "catch_all": {"actions": {}}},
+    "PXGCXB5": {"sets": [{"id": "start", "rules": []}], "catch_all": {"actions": {}}}
+  },
+  "status_pages": [],
+  "incident_workflows": []
+}

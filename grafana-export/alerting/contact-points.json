@@ -1,0 +1,68 @@
+[
+  {
+    "disableResolveMessage": false,
+    "name": "PagerDuty (Warning)",
+    "settings": {
+      "integrationKey": "[REDACTED]",
+      "severity": "warning"
+    },
+    "type": "pagerduty",
+    "uid": "ef31psf456tj4c"
+  },
+  {
+    "disableResolveMessage": false,
+    "name": "PagerDuty (Warning)",
+    "settings": {
+      "url": "[REDACTED]"
+    },
+    "type": "slack",
+    "uid": "ef6kmfcv8v20wf"
+  },
+  {
+    "disableResolveMessage": false,
+    "name": "PagerDuty Alerts (Critical)",
+    "settings": {
+      "url": "[REDACTED]"
+    },
+    "type": "slack",
+    "uid": "cf6kmfzk65l34c"
+  },
+  {
+    "disableResolveMessage": false,
+    "name": "PagerDuty Alerts (Critical)",
+    "settings": {
+      "integrationKey": "[REDACTED]"
+    },
+    "type": "pagerduty",
+    "uid": "ff31mxjnerf9cd"
+  },
+  {
+    "disableResolveMessage": false,
+    "name": "PagerDuty Relay Devnet",
+    "settings": {
+      "url": "[REDACTED]"
+    },
+    "type": "slack",
+    "uid": "cg33imfi5eoe8f"
+  },
+  {
+    "disableResolveMessage": false,
+    "name": "PagerDuty Relay Devnet",
+    "settings": {
+      "integrationKey": "[REDACTED]",
+      "severity": "warning"
+    },
+    "type": "pagerduty",
+    "uid": "dg33h68hcmneoa"
+  },
+  {
+    "disableResolveMessage": false,
+    "name": "Sovereign Slack",
+    "settings": {
+      "url": "[REDACTED]",
+      "username": "grafana-alert"
+    },
+    "type": "slack",
+    "uid": "df6km6vpdxj40d"
+  }
+]

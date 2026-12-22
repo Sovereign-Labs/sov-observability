@@ -1,0 +1,15 @@
+prometheus.scrape "relay_resync" {
+	targets = [{
+		"__address__" = "127.0.0.1:9817",
+		"instance"    = sys.env("RELAY_RUNNER_ID"),
+	}]
+	job_name        = "relay-resync"
+	scrape_interval = "15s"
+	forward_to      = [prometheus.remote_write.relay_resync.receiver]
+}
+
+prometheus.remote_write "relay_resync" {
+	endpoint {
+		url = sys.env("RELAY_PROMETHEUS_WRITE_URL")
+	}
+}

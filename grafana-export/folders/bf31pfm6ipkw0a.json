@@ -1,0 +1,17 @@
+{
+  "canAdmin": false,
+  "canDelete": false,
+  "canEdit": false,
+  "canSave": false,
+  "created": "2025-11-03T22:01:17.763721494Z",
+  "createdBy": "Anonymous",
+  "hasAcl": false,
+  "id": 16,
+  "orgId": 1,
+  "title": "GTE Testnet Alerts",
+  "uid": "bf31pfm6ipkw0a",
+  "updated": "2025-11-03T22:01:17Z",
+  "updatedBy": "Anonymous",
+  "url": "/dashboards/f/bf31pfm6ipkw0a/gte-testnet-alerts",
+  "version": 1
+}

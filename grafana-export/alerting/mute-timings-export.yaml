@@ -1,0 +1,10 @@
+apiVersion: 1
+muteTimes:
+    - orgId: 1
+      name: eu-working-hours
+      time_intervals:
+        - times:
+            - start_time: "09:00"
+              end_time: "18:00"
+          weekdays: ['monday:friday']
+          location: Europe/Berlin

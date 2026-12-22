@@ -1,0 +1,1502 @@
+{
+  "title": "Relay Genesis Replay · Prometheus",
+  "uid": "relay-resync-prometheus",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "prometheus",
+        "query": "prometheus",
+        "current": {
+          "text": "prometheus",
+          "value": "provisioned_prometheus_sov"
+        }
+      },
+      {
+        "type": "query",
+        "name": "runner",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "query": "label_values(up{job=\"relay-resync\"}, instance)",
+        "refresh": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 11,
+      "type": "text",
+      "title": "Before approval",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Select the intended runner. Require **success**, a matched slot and the exact SHA and run ID from the Actions summary. Missing or stale data blocks approval."
+      }
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Replay status",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_status{job=\"relay-resync\",instance=\"$runner\"} == 1 and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{state}}"
+        }
+      ],
+      "options": {
+        "textMode": "name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "success"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failure"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "preparing"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Last scrape",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Last scrape"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Elapsed",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_elapsed_seconds{job=\"relay-resync\",instance=\"$runner\"} and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Elapsed"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Matched slot",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_matched_slot{job=\"relay-resync\",instance=\"$runner\"} and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Matched slot"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Estimated time remaining",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_estimated_remaining_seconds{job=\"relay-resync\",instance=\"$runner\"} and (delta(relay_resync_synced_da_height{job=\"relay-resync\",instance=\"$runner\"}[1m]) > 0) and on(job,instance) (relay_resync_status{job=\"relay-resync\",instance=\"$runner\",state=\"syncing\"} == 1) and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Estimated time remaining"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dtdurations",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "description": "Median remaining time from up to five recent successful genesis replays, matched by DA height. Uses historical total time minus elapsed sync time when only totals exist. Requires current progress and fresh metrics."
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Estimated sync completion",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 7,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * (timestamp(relay_resync_estimated_remaining_seconds{job=\"relay-resync\",instance=\"$runner\"}) + relay_resync_estimated_remaining_seconds{job=\"relay-resync\",instance=\"$runner\"}) and (delta(relay_resync_synced_da_height{job=\"relay-resync\",instance=\"$runner\"}[1m]) > 0) and on(job,instance) (relay_resync_status{job=\"relay-resync\",instance=\"$runner\",state=\"syncing\"} == 1) and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Estimated sync completion"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "description": "Median remaining time from up to five recent successful genesis replays, matched by DA height. Uses historical total time minus elapsed sync time when only totals exist. Requires current progress and fresh metrics."
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Historical runs used",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 7,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_estimate_samples{job=\"relay-resync\",instance=\"$runner\"} and (delta(relay_resync_synced_da_height{job=\"relay-resync\",instance=\"$runner\"}[1m]) > 0) and on(job,instance) (relay_resync_status{job=\"relay-resync\",instance=\"$runner\",state=\"syncing\"} == 1) and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Historical runs used"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "—"
+        },
+        "overrides": []
+      },
+      "description": "Median remaining time from up to five recent successful genesis replays, matched by DA height. Uses historical total time minus elapsed sync time when only totals exist. Requires current progress and fresh metrics."
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Candidate SHA",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 13,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_info{job=\"relay-resync\",instance=\"$runner\"} and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{sha}}"
+        }
+      ],
+      "options": {
+        "textMode": "name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Run ID",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 13,
+        "y": 11,
+        "w": 11,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_info{job=\"relay-resync\",instance=\"$runner\"} and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{run_id}}"
+        }
+      ],
+      "options": {
+        "textMode": "name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Failure reason",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_failure_info{job=\"relay-resync\",instance=\"$runner\"} and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60) and on(job,instance) (relay_resync_status{job=\"relay-resync\",instance=\"$runner\",state=\"failure\"} == 1)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{reason}}"
+        }
+      ],
+      "options": {
+        "textMode": "name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      },
+      "description": "Only classified failure details are shown. Match the run ID above with GitHub Actions."
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Started",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * relay_resync_started_timestamp_seconds{job=\"relay-resync\",instance=\"$runner\"} and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Started"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Finished",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * relay_resync_finished_timestamp_seconds{job=\"relay-resync\",instance=\"$runner\"} and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Finished"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Synced DA height",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_synced_da_height{job=\"relay-resync\",instance=\"$runner\"} and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Synced DA height"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Target DA height",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 23,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_target_da_height{job=\"relay-resync\",instance=\"$runner\"} and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Target DA height"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "DA blocks behind",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 23,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_min(relay_resync_target_da_height{job=\"relay-resync\",instance=\"$runner\"} - relay_resync_synced_da_height{job=\"relay-resync\",instance=\"$runner\"}, 0) and on(job,instance) (up{job=\"relay-resync\",instance=\"$runner\"} == 1) and on(job,instance) (time() - timestamp(up{job=\"relay-resync\",instance=\"$runner\"}) < 60)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "DA blocks behind"
+        }
+      ],
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "DA heights by replay",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "relay_resync_synced_da_height{job=\"relay-resync\",instance=\"$runner\"} * on(job,instance) group_left(run_id) relay_resync_info{job=\"relay-resync\",instance=\"$runner\"}",
+          "legendFormat": "Synced · {{run_id}}"
+        },
+        {
+          "refId": "B",
+          "expr": "relay_resync_target_da_height{job=\"relay-resync\",instance=\"$runner\"} * on(job,instance) group_left(run_id) relay_resync_info{job=\"relay-resync\",instance=\"$runner\"}",
+          "legendFormat": "Target · {{run_id}}"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "table",
+      "title": "Successful genesis replays · measured sync time",
+      "description": "Manager launch through final verification. The time picker selects visible Prometheus samples. The runner archive retains every successful run.",
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time((relay_resync_duration_seconds{job=\"relay-resync\",instance=\"$runner\"} * on(job,instance) group_left(sha,run_id) relay_resync_info{job=\"relay-resync\",instance=\"$runner\"})[$__range:1m])",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "job": true,
+              "instance": true,
+              "__name__": true
+            },
+            "renameByName": {
+              "run_id": "Run ID",
+              "sha": "Commit",
+              "Value": "Sync duration"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sync duration"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dtdurations"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "Release gate history",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Last trigger",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "1000 * max by (job,instance) (last_over_time(relay_resync_last_trigger_timestamp_seconds{job=\"relay-resync\",instance=\"$runner\"}[7d]))",
+          "legendFormat": "Last trigger",
+          "instant": true
+        }
+      ],
+      "description": "Latest POST /relay-resync request, started or rejected."
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "Last trigger outcome",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 46,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "textMode": "name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "started"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "last_over_time(relay_resync_last_trigger_timestamp_seconds{job=\"relay-resync\",instance=\"$runner\"}[7d]) == on(job,instance) group_left max by (job,instance) (last_over_time(relay_resync_last_trigger_timestamp_seconds{job=\"relay-resync\",instance=\"$runner\"}[7d]))",
+          "legendFormat": "{{outcome}}",
+          "instant": true
+        }
+      ],
+      "description": "error covers a busy runner, a held run lock and a failure to start."
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "Last resync result",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 46,
+        "w": 4,
+        "h": 4
+      },
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "failure",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "success",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "last_over_time(acceptance_last_run_success{job=\"relay-resync\",instance=\"$runner\",preset=\"resync\",repo=\"rollup-starter\"}[7d])",
+          "legendFormat": "Last resync result",
+          "instant": true
+        }
+      ],
+      "description": "Latest finished release replay. Success here is history, not approval evidence."
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "title": "Days since last successful resync",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 46,
+        "w": 4,
+        "h": 4
+      },
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(time() - last_over_time(acceptance_last_success_timestamp_seconds{job=\"relay-resync\",instance=\"$runner\",preset=\"resync\",repo=\"rollup-starter\"}[7d])) / 86400",
+          "legendFormat": "Days",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "stat",
+      "title": "Failed runs since success",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 46,
+        "w": 4,
+        "h": 4
+      },
+      "options": {
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "last_over_time(acceptance_runs_since_success{job=\"relay-resync\",instance=\"$runner\",preset=\"resync\",repo=\"rollup-starter\"}[7d])",
+          "legendFormat": "Failed runs",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "Replay requests per day",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 8
+      },
+      "timeFrom": "30d",
+      "interval": "1d",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal"
+            },
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "started"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (outcome) (round(increase(relay_resync_triggers_total{job=\"relay-resync\",instance=\"$runner\"}[$__interval])))",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "Release resync run time",
+      "description": "Request to verified result, build included, for each finished release replay.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 50,
+        "w": 12,
+        "h": 8
+      },
+      "timeFrom": "30d",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 6,
+            "showPoints": "always"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "acceptance_last_run_duration_seconds{job=\"relay-resync\",instance=\"$runner\",preset=\"resync\",repo=\"rollup-starter\"} * on(job,instance,preset,repo) group_left(outcome) acceptance_last_run_info{job=\"relay-resync\",instance=\"$runner\",preset=\"resync\",repo=\"rollup-starter\"}",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "table",
+      "title": "Trigger log",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 24,
+        "h": 8
+      },
+      "timeFrom": "30d",
+      "description": "One row per release replay request. Requests less than 5 minutes apart with the same outcome may share a row.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "format": "table",
+          "instant": true,
+          "expr": "1000 * max_over_time((relay_resync_last_trigger_timestamp_seconds{job=\"relay-resync\",instance=\"$runner\"} * on(job,instance,outcome) group_left(sdk_upgrade_sha,relay_main_sha,run_id,reason) relay_resync_last_trigger_info{job=\"relay-resync\",instance=\"$runner\"})[$__range:5m])"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "job": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "Value": 0,
+              "outcome": 1,
+              "run_id": 2,
+              "sdk_upgrade_sha": 3,
+              "relay_main_sha": 4,
+              "reason": 5,
+              "instance": 6
+            },
+            "renameByName": {
+              "Value": "Requested",
+              "outcome": "Outcome",
+              "run_id": "Run ID",
+              "sdk_upgrade_sha": "SDK upgrade SHA",
+              "relay_main_sha": "Relay main SHA",
+              "reason": "Reason",
+              "instance": "Runner"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Requested",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requested"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "type": "table",
+      "title": "Run log",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 9
+      },
+      "timeFrom": "30d",
+      "description": "Every finished run on this runner, CLI included. reason is a fixed failure class; the full error is in test-runs/<run_id>/run.json. Runs of one preset less than 5 minutes apart may share a row.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "format": "table",
+          "instant": true,
+          "expr": "1000 * max_over_time((acceptance_last_run_finished_timestamp_seconds{job=\"relay-resync\",instance=\"$runner\"} * on(job,instance,preset,repo) group_left(outcome,commit_sha,run_id,reason) acceptance_last_run_info{job=\"relay-resync\",instance=\"$runner\"})[$__range:5m])"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "format": "table",
+          "instant": true,
+          "expr": "max_over_time((acceptance_last_run_duration_seconds{job=\"relay-resync\",instance=\"$runner\"} * on(job,instance,preset,repo) group_left(outcome,commit_sha,run_id,reason) acceptance_last_run_info{job=\"relay-resync\",instance=\"$runner\"})[$__range:5m])"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "job": true,
+              "__name__": true
+            },
+            "indexByName": {
+              "Value #A": 0,
+              "preset": 1,
+              "repo": 2,
+              "outcome": 3,
+              "Value #B": 4,
+              "commit_sha": 5,
+              "run_id": 6,
+              "reason": 7,
+              "instance": 8
+            },
+            "renameByName": {
+              "Value #A": "Finished",
+              "Value #B": "Duration",
+              "preset": "Preset",
+              "repo": "Repository",
+              "outcome": "Outcome",
+              "commit_sha": "Commit",
+              "run_id": "Run ID",
+              "reason": "Reason",
+              "instance": "Runner"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Finished",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Finished"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Duration"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dtdurations"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

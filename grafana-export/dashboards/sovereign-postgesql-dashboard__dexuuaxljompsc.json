@@ -1,0 +1,264 @@
+{
+  "dashboard": {
+    "annotations": {
+      "list": [
+        {
+          "builtIn": 1,
+          "datasource": {
+            "type": "grafana",
+            "uid": "-- Grafana --"
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "type": "dashboard"
+        }
+      ]
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 0,
+    "id": 14,
+    "links": [],
+    "panels": [],
+    "preload": false,
+    "schemaVersion": 41,
+    "tags": [],
+    "templating": {
+      "list": [
+        {
+          "current": {
+            "text": "influxdb",
+            "value": "febnee4svq96of"
+          },
+          "description": "",
+          "name": "DS",
+          "options": [],
+          "query": "influxdb",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
+          "current": {
+            "text": "sov-loki",
+            "value": "del27k3a8i328f"
+          },
+          "name": "LOKI_DS",
+          "options": [],
+          "query": "loki",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
+          "current": {
+            "text": "sov-dev",
+            "value": "sov-dev"
+          },
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "definition": "buckets()",
+          "description": "",
+          "name": "bucket",
+          "options": [],
+          "query": {
+            "query": "buckets()"
+          },
+          "refresh": 1,
+          "regex": "",
+          "sort": 6,
+          "type": "query"
+        },
+        {
+          "current": {
+            "text": "nikolai-home-server",
+            "value": "nikolai-home-server"
+          },
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS}"
+          },
+          "definition": "import \"influxdata/influxdb/v1\"\nv1.tagValues(\n    bucket: v.bucket,\n    tag: \"host\",\n    predicate: (r) => true,\n    start: -1d\n)",
+          "description": "",
+          "name": "host",
+          "options": [],
+          "query": {
+            "query": "import \"influxdata/influxdb/v1\"\nv1.tagValues(\n    bucket: v.bucket,\n    tag: \"host\",\n    predicate: (r) => true,\n    start: -1d\n)"
+          },
+          "refresh": 1,
+          "regex": "",
+          "type": "query"
+        },
+        {
+          "allowCustomValue": false,
+          "current": {
+            "text": "p99",
+            "value": "p99"
+          },
+          "description": "Function used to aggregate the data. Raw means no aggregation",
+          "label": "Aggregation function",
+          "name": "agg_func",
+          "options": [
+            {
+              "selected": false,
+              "text": "raw",
+              "value": "raw"
+            },
+            {
+              "selected": false,
+              "text": "mean",
+              "value": "mean"
+            },
+            {
+              "selected": false,
+              "text": "median",
+              "value": "median"
+            },
+            {
+              "selected": false,
+              "text": "p90",
+              "value": "p90"
+            },
+            {
+              "selected": true,
+              "text": "p99",
+              "value": "p99"
+            },
+            {
+              "selected": false,
+              "text": "max",
+              "value": "max"
+            }
+          ],
+          "query": "raw,mean,median,p90,p99,max",
+          "type": "custom"
+        },
+        {
+          "auto": true,
+          "auto_count": 100,
+          "auto_min": "5s",
+          "current": {
+            "text": "$__auto",
+            "value": "$__auto"
+          },
+          "label": "Aggregation Interval",
+          "name": "agg_interval",
+          "options": [
+            {
+              "selected": false,
+              "text": "10s",
+              "value": "10s"
+            },
+            {
+              "selected": false,
+              "text": "30s",
+              "value": "30s"
+            },
+            {
+              "selected": false,
+              "text": "1m",
+              "value": "1m"
+            },
+            {
+              "selected": false,
+              "text": "10m",
+              "value": "10m"
+            },
+            {
+              "selected": false,
+              "text": "30m",
+              "value": "30m"
+            },
+            {
+              "selected": false,
+              "text": "1h",
+              "value": "1h"
+            },
+            {
+              "selected": false,
+              "text": "6h",
+              "value": "6h"
+            },
+            {
+              "selected": false,
+              "text": "12h",
+              "value": "12h"
+            },
+            {
+              "selected": false,
+              "text": "1d",
+              "value": "1d"
+            },
+            {
+              "selected": false,
+              "text": "7d",
+              "value": "7d"
+            },
+            {
+              "selected": false,
+              "text": "14d",
+              "value": "14d"
+            },
+            {
+              "selected": false,
+              "text": "30d",
+              "value": "30d"
+            }
+          ],
+          "query": "10s,30s,1m,10m,30m,1h,6h,12h,1d,7d,14d,30d",
+          "refresh": 2,
+          "type": "interval"
+        }
+      ]
+    },
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timepicker": {},
+    "timezone": "browser",
+    "title": "Sovereign Postgesql Dashboard",
+    "uid": "dexuuaxljompsc",
+    "version": 1
+  },
+  "meta": {
+    "annotationsPermissions": {
+      "dashboard": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      },
+      "organization": {
+        "canAdd": false,
+        "canDelete": false,
+        "canEdit": false
+      }
+    },
+    "canAdmin": false,
+    "canDelete": false,
+    "canEdit": false,
+    "canSave": false,
+    "canStar": true,
+    "created": "2025-09-12T13:09:36Z",
+    "createdBy": "admin",
+    "expires": "0001-01-01T00:00:00Z",
+    "folderId": 9,
+    "folderTitle": "Under Construction",
+    "folderUid": "cemqb3nkyct1ce",
+    "folderUrl": "/dashboards/f/cemqb3nkyct1ce/under-construction",
+    "hasAcl": false,
+    "isFolder": false,
+    "provisioned": false,
+    "provisionedExternalId": "",
+    "slug": "sovereign-postgesql-dashboard",
+    "type": "db",
+    "updated": "2025-09-12T13:09:36Z",
+    "updatedBy": "admin",
+    "url": "/d/dexuuaxljompsc/sovereign-postgesql-dashboard",
+    "version": 1
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "access": "proxy",
+  "apiVersion": "",
+  "basicAuth": true,
+  "basicAuthUser": "sov-logger",
+  "database": "",
+  "id": 8,
+  "isDefault": false,
+  "jsonData": {
+    "oauthPassThru": false,
+    "streamingEnabled": {
+      "search": false
+    }
+  },
+  "name": "sov-tempo",
+  "orgId": 1,
+  "readOnly": false,
+  "secureJsonFields": {
+    "basicAuthPassword": true
+  },
+  "type": "tempo",
+  "typeLogoUrl": "public/app/plugins/datasource/tempo/img/tempo_logo.svg",
+  "uid": "cen52i8jle7swa",
+  "url": "https://tempo-api.sov-obs.xyz",
+  "user": "",
+  "version": 5,
+  "withCredentials": false
+}

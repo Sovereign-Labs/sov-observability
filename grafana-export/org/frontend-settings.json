@@ -1,0 +1,1931 @@
+{
+  "GoogleAnalytics4SendManualPageViews": false,
+  "allowOrgCreate": false,
+  "analytics": {
+    "enabled": true
+  },
+  "analyticsConsoleReporting": false,
+  "angularSupportEnabled": false,
+  "anonymousDeviceLimit": 0,
+  "anonymousEnabled": false,
+  "appSubUrl": "",
+  "appUrl": "http://37.27.235.101:3000/",
+  "applicationInsightsConnectionString": "",
+  "applicationInsightsEndpointUrl": "",
+  "apps": {
+    "grafana-lokiexplore-app": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "dependencies": {
+        "extensions": {
+          "exposedComponents": [
+            "grafana-adaptivelogs-app/temporary-exemptions/v1",
+            "grafana-lokiexplore-app/embedded-logs-exploration/v1",
+            "grafana-asserts-app/insights-timeline-widget/v1",
+            "grafana/add-to-dashboard-form/v1",
+            "grafana/query-library-context/v1"
+          ]
+        },
+        "grafanaDependency": ">=11.6.0",
+        "grafanaVersion": "*",
+        "plugins": []
+      },
+      "extensions": {
+        "addedComponents": [
+          {
+            "description": "Widget for displaying insights timeline in other apps",
+            "targets": [
+              "grafana-asserts-app/insights-timeline-widget/v1"
+            ],
+            "title": "Insights Timeline Widget"
+          }
+        ],
+        "addedFunctions": [
+          {
+            "targets": [
+              "grafana-exploretraces-app/get-logs-drilldown-link/v1"
+            ],
+            "title": "Open Logs Drilldown"
+          }
+        ],
+        "addedLinks": [
+          {
+            "description": "Open current query in the Grafana Logs Drilldown view",
+            "targets": [
+              "grafana/dashboard/panel/menu",
+              "grafana/explore/toolbar/action",
+              "grafana-metricsdrilldown-app/open-in-logs-drilldown/v1",
+              "grafana-assistant-app/navigateToDrilldown/v1"
+            ],
+            "title": "Open in Grafana Logs Drilldown"
+          }
+        ],
+        "exposedComponents": [
+          {
+            "description": "A button that opens a logs view in the Logs Drilldown app.",
+            "id": "grafana-lokiexplore-app/open-in-explore-logs-button/v1",
+            "title": "Open in Logs Drilldown button"
+          },
+          {
+            "description": "A component that renders a logs exploration view that can be embedded in other parts of Grafana.",
+            "id": "grafana-lokiexplore-app/embedded-logs-exploration/v1",
+            "title": "Embedded Logs Exploration"
+          }
+        ],
+        "extensionPoints": []
+      },
+      "id": "grafana-lokiexplore-app",
+      "loadingStrategy": "script",
+      "path": "public/plugins/grafana-lokiexplore-app/module.js",
+      "preload": true,
+      "version": "1.0.39"
+    },
+    "grafana-pyroscope-app": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "dependencies": {
+        "extensions": {
+          "exposedComponents": []
+        },
+        "grafanaDependency": ">=11.3.2",
+        "grafanaVersion": "*",
+        "plugins": []
+      },
+      "extensions": {
+        "addedComponents": [],
+        "addedFunctions": [],
+        "addedLinks": [
+          {
+            "description": "Try our new queryless experience for profiles",
+            "targets": [
+              "grafana/explore/toolbar/action"
+            ],
+            "title": "Open in Explore Profiles"
+          }
+        ],
+        "exposedComponents": [],
+        "extensionPoints": [
+          {
+            "description": "",
+            "id": "grafana-pyroscope-app/exploration/v1",
+            "title": ""
+          }
+        ]
+      },
+      "id": "grafana-pyroscope-app",
+      "loadingStrategy": "script",
+      "path": "public/plugins/grafana-pyroscope-app/module.js",
+      "preload": true,
+      "version": "0.1.19"
+    }
+  },
+  "auth": {
+    "AuthProxyEnableLoginToken": false,
+    "AzureADSkipOrgRoleSync": false,
+    "GenericOAuthSkipOrgRoleSync": false,
+    "GitLabSkipOrgRoleSync": false,
+    "GithubSkipOrgRoleSync": false,
+    "GoogleSkipOrgRoleSync": false,
+    "GrafanaComSkipOrgRoleSync": false,
+    "JWTAuthSkipOrgRoleSync": false,
+    "LDAPSkipOrgRoleSync": false,
+    "OAuthSkipOrgRoleUpdateSync": false,
+    "OktaSkipOrgRoleSync": false,
+    "SAMLSkipOrgRoleSync": false,
+    "basicAuthStrongPasswordPolicy": false,
+    "disableLogin": false,
+    "passwordlessEnabled": false
+  },
+  "authProxyEnabled": false,
+  "autoAssignOrg": true,
+  "awsAllowedAuthProviders": [
+    "default",
+    "keys",
+    "credentials"
+  ],
+  "awsAssumeRoleEnabled": true,
+  "azure": {
+    "cloud": "AzureCloud"
+  },
+  "azureAuthEnabled": false,
+  "buildInfo": {
+    "buildstamp": 1783588599,
+    "commit": "bb93ae3e123cf4300c7e09c30b997f9f491e1224",
+    "commitShort": "bb93ae3e12",
+    "edition": "Open Source",
+    "env": "production",
+    "hasUpdate": false,
+    "hideVersion": false,
+    "latestVersion": "",
+    "version": "11.6.0+security-01",
+    "versionString": "Grafana v11.6.0+security-01 (bb93ae3e12)"
+  },
+  "caching": {
+    "enabled": true
+  },
+  "cloudMigrationFeedbackURL": "https://docs.google.com/forms/d/e/1FAIpQLSeEE33vhbSpR8A8S1A1ocZ1ByVRRwiRl1GZr2FSrEer_tSa8w/viewform?usp=sf_link",
+  "cloudMigrationIsTarget": false,
+  "cloudMigrationPollIntervalMs": 2000,
+  "cspReportOnlyEnabled": false,
+  "dashboardPerformanceMetrics": [],
+  "datasources": {
+    "-- Dashboard --": {
+      "cachingConfig": {
+        "TTLMs": 0,
+        "enabled": false
+      },
+      "isDefault": false,
+      "jsonData": {},
+      "meta": {
+        "alerting": false,
+        "angular": {
+          "detected": false,
+          "hideDeprecation": false
+        },
+        "annotations": false,
+        "autoEnabled": false,
+        "backend": false,
+        "baseUrl": "public/app/plugins/datasource/dashboard",
+        "builtIn": true,
+        "category": "",
+        "dependencies": {
+          "extensions": {
+            "exposedComponents": []
+          },
+          "grafanaDependency": "",
+          "grafanaVersion": "*",
+          "plugins": []
+        },
+        "explore": false,
+        "extensions": {
+          "addedComponents": null,
+          "addedFunctions": null,
+          "addedLinks": null,
+          "exposedComponents": null,
+          "extensionPoints": null
+        },
+        "id": "dashboard",
+        "includes": null,
+        "info": {
+          "author": {
+            "name": "Grafana Labs",
+            "url": "https://grafana.com"
+          },
+          "build": {},
+          "description": "Uses the result set from another panel in the same dashboard",
+          "keywords": null,
+          "links": null,
+          "logos": {
+            "large": "public/app/plugins/datasource/dashboard/img/icn-reusequeries.svg",
+            "small": "public/app/plugins/datasource/dashboard/img/icn-reusequeries.svg"
+          },
+          "screenshots": null,
+          "updated": "",
+          "version": ""
+        },
+        "loadingStrategy": "",
+        "logs": false,
+        "metrics": true,
+        "module": "core:plugin/dashboard",
+        "multiValueFilterOperators": false,
+        "name": "-- Dashboard --",
+        "preload": false,
+        "routes": null,
+        "signature": "internal",
+        "skipDataQuery": false,
+        "streaming": false,
+        "tables": false,
+        "tracing": false,
+        "type": "datasource"
+      },
+      "name": "-- Dashboard --",
+      "preload": false,
+      "readOnly": false,
+      "type": "datasource"
+    },
+    "-- Grafana --": {
+      "cachingConfig": {
+        "TTLMs": 0,
+        "enabled": false
+      },
+      "id": -1,
+      "isDefault": false,
+      "jsonData": {},
+      "meta": {
+        "alerting": false,
+        "angular": {
+          "detected": false,
+          "hideDeprecation": false
+        },
+        "annotations": true,
+        "autoEnabled": false,
+        "backend": true,
+        "baseUrl": "public/app/plugins/datasource/grafana",
+        "builtIn": true,
+        "category": "",
+        "dependencies": {
+          "extensions": {
+            "exposedComponents": []
+          },
+          "grafanaDependency": "",
+          "grafanaVersion": "*",
+          "plugins": []
+        },
+        "explore": false,
+        "extensions": {
+          "addedComponents": null,
+          "addedFunctions": null,
+          "addedLinks": null,
+          "exposedComponents": null,
+          "extensionPoints": null
+        },
+        "id": "grafana",
+        "includes": null,
+        "info": {
+          "author": {
+            "name": "Grafana Labs",
+            "url": "https://grafana.com"
+          },
+          "build": {},
+          "description": "A built-in data source that generates random walk data and can poll the Testdata data source. This helps you test visualizations and run experiments.",
+          "keywords": null,
+          "links": null,
+          "logos": {
+            "large": "public/app/plugins/datasource/grafana/img/icn-grafanadb.svg",
+            "small": "public/app/plugins/datasource/grafana/img/icn-grafanadb.svg"
+          },
+          "screenshots": null,
+          "updated": "",
+          "version": ""
+        },
+        "loadingStrategy": "",
+        "logs": false,
+        "metrics": true,
+        "module": "core:plugin/grafana",
+        "multiValueFilterOperators": false,
+        "name": "-- Grafana --",
+        "preload": false,
+        "routes": null,
+        "signature": "internal",
+        "skipDataQuery": false,
+        "streaming": false,
+        "tables": false,
+        "tracing": false,
+        "type": "datasource"
+      },
+      "name": "-- Grafana --",
+      "preload": false,
+      "readOnly": false,
+      "type": "datasource",
+      "uid": "grafana"
+    },
+    "-- Mixed --": {
+      "cachingConfig": {
+        "TTLMs": 0,
+        "enabled": false
+      },
+      "isDefault": false,
+      "jsonData": {},
+      "meta": {
+        "alerting": false,
+        "angular": {
+          "detected": false,
+          "hideDeprecation": false
+        },
+        "annotations": false,
+        "autoEnabled": false,
+        "backend": false,
+        "baseUrl": "public/app/plugins/datasource/mixed",
+        "builtIn": true,
+        "category": "",
+        "dependencies": {
+          "extensions": {
+            "exposedComponents": []
+          },
+          "grafanaDependency": "",
+          "grafanaVersion": "*",
+          "plugins": []
+        },
+        "explore": false,
+        "extensions": {
+          "addedComponents": null,
+          "addedFunctions": null,
+          "addedLinks": null,
+          "exposedComponents": null,
+          "extensionPoints": null
+        },
+        "id": "mixed",
+        "includes": null,
+        "info": {
+          "author": {
+            "name": "Grafana Labs",
+            "url": "https://grafana.com"
+          },
+          "build": {},
+          "description": "Lets you query multiple data sources in the same panel.",
+          "keywords": null,
+          "links": null,
+          "logos": {
+            "large": "public/app/plugins/datasource/mixed/img/icn-mixeddatasources.svg",
+            "small": "public/app/plugins/datasource/mixed/img/icn-mixeddatasources.svg"
+          },
+          "screenshots": null,
+          "updated": "",
+          "version": ""
+        },
+        "loadingStrategy": "",
+        "logs": false,
+        "metrics": true,
+        "mixed": true,
+        "module": "core:plugin/mixed",
+        "multiValueFilterOperators": false,
+        "name": "-- Mixed --",
+        "preload": false,
+        "queryOptions": {
+          "minInterval": true
+        },
+        "routes": null,
+        "signature": "internal",
+        "skipDataQuery": false,
+        "streaming": false,
+        "tables": false,
+        "tracing": false,
+        "type": "datasource"
+      },
+      "name": "-- Mixed --",
+      "preload": false,
+      "readOnly": false,
+      "type": "datasource"
+    },
+    "influxdb": {
+      "access": "proxy",
+      "cachingConfig": {
+        "TTLMs": 0,
+        "enabled": false
+      },
+      "id": 1,
+      "isDefault": true,
+      "jsonData": {
+        "defaultBucket": "sov-dev",
+        "httpMode": "POST",
+        "maxSeries": 20000,
+        "organization": "Sovereign Labs",
+        "timeout": 240,
+        "version": "Flux"
+      },
+      "meta": {
+        "alerting": true,
+        "angular": {
+          "detected": false,
+          "hideDeprecation": false
+        },
+        "annotations": true,
+        "autoEnabled": false,
+        "backend": true,
+        "baseUrl": "public/app/plugins/datasource/influxdb",
+        "category": "tsdb",
+        "dependencies": {
+          "extensions": {
+            "exposedComponents": []
+          },
+          "grafanaDependency": "",
+          "grafanaVersion": "*",
+          "plugins": []
+        },
+        "explore": false,
+        "extensions": {
+          "addedComponents": null,
+          "addedFunctions": null,
+          "addedLinks": null,
+          "exposedComponents": null,
+          "extensionPoints": null
+        },
+        "id": "influxdb",
+        "includes": null,
+        "info": {
+          "author": {
+            "name": "Grafana Labs",
+            "url": "https://grafana.com"
+          },
+          "build": {},
+          "description": "Open source time series database",
+          "keywords": null,
+          "links": null,
+          "logos": {
+            "large": "public/app/plugins/datasource/influxdb/img/influxdb_logo.svg",
+            "small": "public/app/plugins/datasource/influxdb/img/influxdb_logo.svg"
+          },
+          "screenshots": null,
+          "updated": "",
+          "version": ""
+        },
+        "loadingStrategy": "script",
+        "logs": true,
+        "metrics": true,
+        "module": "core:plugin/influxdb",
+        "multiValueFilterOperators": false,
+        "name": "InfluxDB",
+        "preload": false,
+        "queryOptions": {
+          "minInterval": true
+        },
+        "routes": null,
+        "signature": "internal",
+        "skipDataQuery": false,
+        "streaming": false,
+        "tables": false,
+        "tracing": false,
+        "type": "datasource"
+      },
+      "module": "core:plugin/influxdb",
+      "name": "influxdb",
+      "preload": false,
+      "readOnly": false,
+      "type": "influxdb",
+      "uid": "febnee4svq96of",
+      "url": "/api/datasources/proxy/uid/febnee4svq96of"
+    },
+    "influxdb-2": {
+      "access": "proxy",
+      "cachingConfig": {
+        "TTLMs": 0,
+        "enabled": false
+      },
+      "id": 14,
+      "isDefault": false,
+      "jsonData": {
+        "httpMode": "POST",
+        "organization": "Sovereign Labs",
+        "version": "Flux"
+      },
+      "meta": {
+        "alerting": true,
+        "angular": {
+          "detected": false,
+          "hideDeprecation": false
+        },
+        "annotations": true,
+        "autoEnabled": false,
+        "backend": true,
+        "baseUrl": "public/app/plugins/datasource/influxdb",
+        "category": "tsdb",
+        "dependencies": {
+          "extensions": {
+            "exposedComponents": []
+          },
+          "grafanaDependency": "",
+          "grafanaVersion": "*",
+          "plugins": []
+        },
+        "explore": false,
+        "extensions": {
+          "addedComponents": null,
+          "addedFunctions": null,
+          "addedLinks": null,
+          "exposedComponents": null,
+          "extensionPoints": null
+        },
+        "id": "influxdb",
+        "includes": null,
+        "info": {
+          "author": {
+            "name": "Grafana Labs",
+            "url": "https://grafana.com"
+          },
+          "build": {},
+          "description": "Open source time series database",
+          "keywords": null,
+          "links": null,
+          "logos": {
+            "large": "public/app/plugins/datasource/influxdb/img/influxdb_logo.svg",
+            "small": "public/app/plugins/datasource/influxdb/img/influxdb_logo.svg"
+          },
+          "screenshots": null,
+          "updated": "",
+          "version": ""
+        },
+        "loadingStrategy": "script",
+        "logs": true,
+        "metrics": true,
+        "module": "core:plugin/influxdb",
+        "multiValueFilterOperators": false,
+        "name": "InfluxDB",
+        "preload": false,
+        "queryOptions": {
+          "minInterval": true
+        },
+        "routes": null,
+        "signature": "internal",
+        "skipDataQuery": false,
+        "streaming": false,
+        "tables": false,
+        "tracing": false,
+        "type": "datasource"
+      },
+      "module": "core:plugin/influxdb",
+      "name": "influxdb-2",
+      "preload": false,
+      "readOnly": false,
+      "type": "influxdb",
+      "uid": "ffj1ocvgjpslcf",
+      "url": "/api/datasources/proxy/uid/ffj1ocvgjpslcf"
+    },
+    "sov-loki": {
+      "access": "proxy",
+      "cachingConfig": {
+        "TTLMs": 0,
+        "enabled": false
+      },
+      "id": 6,
+      "isDefault": false,
+      "jsonData": {
+        "oauthPassThru": false
+      },
+      "meta": {
+        "alerting": true,
+        "angular": {
+          "detected": false,
+          "hideDeprecation": false
+        },
+        "annotations": true,
+        "autoEnabled": false,
+        "backend": true,
+        "baseUrl": "public/app/plugins/datasource/loki",
+        "category": "logging",
+        "dependencies": {
+          "extensions": {
+            "exposedComponents": []
+          },
+          "grafanaDependency": "",
+          "grafanaVersion": "*",
+          "plugins": []
+        },
+        "explore": false,
+        "extensions": {
+          "addedComponents": null,
+          "addedFunctions": null,
+          "addedLinks": null,
+          "exposedComponents": null,
+          "extensionPoints": null
+        },
+        "id": "loki",
+        "includes": null,
+        "info": {
+          "author": {
+            "name": "Grafana Labs",
+            "url": "https://grafana.com"
+          },
+          "build": {},
+          "description": "Like Prometheus but for logs. OSS logging solution from Grafana Labs",
+          "keywords": null,
+          "links": [
+            {
+              "name": "Learn more",
+              "url": "https://grafana.com/loki"
+            },
+            {
+              "name": "GitHub Project",
+              "url": "https://github.com/grafana/loki"
+            }
+          ],
+          "logos": {
+            "large": "public/app/plugins/datasource/loki/img/loki_icon.svg",
+            "small": "public/app/plugins/datasource/loki/img/loki_icon.svg"
+          },
+          "screenshots": null,
+          "updated": "",
+          "version": ""
+        },
+        "loadingStrategy": "script",
+        "logs": true,
+        "metrics": true,
+        "module": "core:plugin/loki",
+        "multiValueFilterOperators": false,
+        "name": "Loki",
+        "preload": false,
+        "queryOptions": {
+          "maxDataPoints": true
+        },
+        "routes": null,
+        "signature": "internal",
+        "skipDataQuery": false,
+        "streaming": true,
+        "tables": false,
+        "tracing": false,
+        "type": "datasource"
+      },
+      "module": "core:plugin/loki",
+      "name": "sov-loki",
+      "preload": false,
+      "readOnly": false,
+      "type": "loki",
+      "uid": "del27k3a8i328f",
+      "url": "/api/datasources/proxy/uid/del27k3a8i328f"
+    },
+    "sov-tempo": {
+      "access": "proxy",
+      "cachingConfig": {
+        "TTLMs": 0,
+        "enabled": false
+      },
+      "id": 8,
+      "isDefault": false,
+      "jsonData": {
+        "oauthPassThru": false,
+        "streamingEnabled": {
+          "search": false
+        }
+      },
+      "meta": {
+        "alerting": false,
+        "angular": {
+          "detected": false,
+          "hideDeprecation": false
+        },
+        "annotations": false,
+        "autoEnabled": false,
+        "backend": true,
+        "baseUrl": "public/app/plugins/datasource/tempo",
+        "category": "tracing",
+        "dependencies": {
+          "extensions": {
+            "exposedComponents": []
+          },
+          "grafanaDependency": ">=10.3.0-0",
+          "grafanaVersion": "*",
+          "plugins": []
+        },
+        "executable": "gpx_tempo",
+        "explore": false,
+        "extensions": {
+          "addedComponents": null,
+          "addedFunctions": null,
+          "addedLinks": null,
+          "exposedComponents": null,
+          "extensionPoints": null
+        },
+        "id": "tempo",
+        "includes": null,
+        "info": {
+          "author": {
+            "name": "Grafana Labs",
+            "url": "https://grafana.com"
+          },
+          "build": {},
+          "description": "High volume, minimal dependency trace storage.  OSS tracing solution from Grafana Labs.",
+          "keywords": null,
+          "links": [
+            {
+              "name": "GitHub Project",
+              "url": "https://github.com/grafana/tempo"
+            }
+          ],
+          "logos": {
+            "large": "public/app/plugins/datasource/tempo/img/tempo_logo.svg",
+            "small": "public/app/plugins/datasource/tempo/img/tempo_logo.svg"
+          },
+          "screenshots": null,
+          "updated": "",
+          "version": "11.6.1"
+        },
+        "loadingStrategy": "script",
+        "logs": false,
+        "metrics": true,
+        "module": "public/plugins/tempo/module.js",
+        "multiValueFilterOperators": false,
+        "name": "Tempo",
+        "preload": false,
+        "routes": null,
+        "signature": "internal",
+        "skipDataQuery": false,
+        "streaming": false,
+        "tables": false,
+        "tracing": true,
+        "type": "datasource"
+      },
+      "module": "public/plugins/tempo/module.js",
+      "name": "sov-tempo",
+      "preload": false,
+      "readOnly": false,
+      "type": "tempo",
+      "uid": "cen52i8jle7swa",
+      "url": "/api/datasources/proxy/uid/cen52i8jle7swa"
+    }
+  },
+  "dateFormats": {
+    "defaultTimezone": "browser",
+    "defaultWeekStart": "browser",
+    "fullDate": "YYYY-MM-DD HH:mm:ss",
+    "interval": {
+      "day": "MM/DD",
+      "hour": "MM/DD HH:mm",
+      "millisecond": "HH:mm:ss.SSS",
+      "minute": "HH:mm",
+      "month": "YYYY-MM",
+      "second": "HH:mm:ss",
+      "year": "YYYY"
+    },
+    "useBrowserLocale": false
+  },
+  "defaultDatasource": "influxdb",
+  "defaultDatasourceManageAlertsUiToggle": true,
+  "disableLoginForm": false,
+  "disableSanitizeHtml": false,
+  "disableUserSignUp": true,
+  "editorsCanAdmin": false,
+  "enableFrontendSandboxForPlugins": [
+    ""
+  ],
+  "exploreDefaultTimeOffset": "1h",
+  "exploreEnabled": true,
+  "exploreHideLogsDownload": false,
+  "expressionsEnabled": true,
+  "externalUserMngAnalytics": false,
+  "externalUserMngAnalyticsParams": "",
+  "externalUserMngInfo": "",
+  "externalUserMngLinkName": "",
+  "externalUserMngLinkUrl": "",
+  "featureToggles": {
+    "accessActionSets": true,
+    "addFieldFromCalculationStatFunctions": true,
+    "alertRuleRestore": true,
+    "alertingApiServer": true,
+    "alertingInsights": true,
+    "alertingNoDataErrorExecution": true,
+    "alertingNotificationsStepMode": true,
+    "alertingQueryAndExpressionsStepMode": true,
+    "alertingRuleVersionHistoryRestore": true,
+    "alertingSimplifiedRouting": true,
+    "alertingUIOptimizeReducer": true,
+    "angularDeprecationUI": true,
+    "annotationPermissionUpdate": true,
+    "awsAsyncQueryCaching": true,
+    "azureMonitorEnableUserAuth": true,
+    "cloudWatchCrossAccountQuerying": true,
+    "cloudWatchNewLabelParsing": true,
+    "cloudWatchRoundUpEndTime": true,
+    "correlations": true,
+    "dashboardScene": true,
+    "dashboardSceneForViewers": true,
+    "dashboardSceneSolo": true,
+    "dashgpt": true,
+    "dataplaneFrontendFallback": true,
+    "exploreMetrics": true,
+    "formatString": true,
+    "groupToNestedTableTransformation": true,
+    "influxdbBackendMigration": true,
+    "kubernetesPlaylists": true,
+    "logRowsPopoverMenu": true,
+    "logsContextDatasourceUi": true,
+    "logsExploreTableVisualisation": true,
+    "logsInfiniteScrolling": true,
+    "lokiLabelNamesQueryApi": true,
+    "lokiQueryHints": true,
+    "lokiQuerySplitting": true,
+    "lokiStructuredMetadata": true,
+    "nestedFolders": true,
+    "newDashboardSharingComponent": true,
+    "newFiltersUI": true,
+    "newPDFRendering": true,
+    "onPremToCloudMigrations": true,
+    "panelMonitoring": true,
+    "pinNavItems": true,
+    "preinstallAutoUpdate": true,
+    "promQLScope": true,
+    "prometheusAzureOverrideAudience": true,
+    "publicDashboardsScene": true,
+    "recordedQueriesMulti": true,
+    "recoveryThreshold": true,
+    "reportingUseRawTimeRange": true,
+    "ssoSettingsApi": true,
+    "ssoSettingsSAML": true,
+    "tlsMemcached": true,
+    "topnav": true,
+    "transformationsRedesign": true,
+    "unifiedRequestLog": true,
+    "useSessionStorageForRedirection": true,
+    "userStorageAPI": true
+  },
+  "feedbackLinksEnabled": true,
+  "geomapDisableCustomBaseLayer": false,
+  "googleAnalytics4Id": "",
+  "googleAnalyticsId": "",
+  "grafanaJavascriptAgent": {
+    "allInstrumentationEnabeld": false,
+    "apiKey": "",
+    "consoleInstrumentalizationEnabled": false,
+    "customEndpoint": "/log-grafana-javascript-agent",
+    "enabled": false,
+    "errorInstrumentalizationEnabled": true,
+    "internalLoggerLevel": 0,
+    "tracingInstrumentalizationEnabled": false,
+    "webVitalsInstrumentalizationEnabled": false
+  },
+  "helpEnabled": true,
+  "http2Enabled": false,
+  "jwtHeaderName": "",
+  "jwtUrlLogin": false,
+  "ldapEnabled": false,
+  "licenseInfo": {
+    "edition": "Open Source",
+    "enabledFeatures": {},
+    "expiry": 0,
+    "licenseUrl": "https://grafana.com/oss/grafana?utm_source=grafana_footer",
+    "stateInfo": ""
+  },
+  "listDashboardScopesEndpoint": "",
+  "listScopesEndpoint": "",
+  "liveEnabled": true,
+  "localFileSystemAvailable": true,
+  "loginHint": "",
+  "minRefreshInterval": "5s",
+  "namespace": "default",
+  "newsFeedEnabled": true,
+  "oauth": {
+    "github": {
+      "icon": "github",
+      "name": "GitHub"
+    }
+  },
+  "panels": {
+    "alertlist": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/alertlist",
+      "hideFromList": false,
+      "id": "alertlist",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Shows list of alerts and their current status",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/alertlist/img/icn-singlestat-panel.svg",
+          "small": "public/app/plugins/panel/alertlist/img/icn-singlestat-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/alertlist",
+      "name": "Alert list",
+      "signature": "internal",
+      "skipDataQuery": true,
+      "sort": 15,
+      "state": ""
+    },
+    "annolist": {
+      "aliasIds": [
+        "ryantxu-annolist-panel"
+      ],
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/annolist",
+      "hideFromList": false,
+      "id": "annolist",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "List annotations",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/annolist/img/icn-annolist-panel.svg",
+          "small": "public/app/plugins/panel/annolist/img/icn-annolist-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/annolist",
+      "name": "Annotations list",
+      "signature": "internal",
+      "skipDataQuery": true,
+      "sort": 100,
+      "state": ""
+    },
+    "barchart": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/barchart",
+      "hideFromList": false,
+      "id": "barchart",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Categorical charts with group support",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/barchart/img/barchart.svg",
+          "small": "public/app/plugins/panel/barchart/img/barchart.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/barchart",
+      "name": "Bar chart",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 2,
+      "state": ""
+    },
+    "bargauge": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/bargauge",
+      "hideFromList": false,
+      "id": "bargauge",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Horizontal and vertical gauges",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/bargauge/img/icon_bar_gauge.svg",
+          "small": "public/app/plugins/panel/bargauge/img/icon_bar_gauge.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/bargauge",
+      "name": "Bar gauge",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 5,
+      "state": ""
+    },
+    "candlestick": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/candlestick",
+      "hideFromList": false,
+      "id": "candlestick",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Graphical representation of price movements of a security, derivative, or currency.",
+        "keywords": [
+          "financial",
+          "price",
+          "currency",
+          "k-line"
+        ],
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/candlestick/img/candlestick.svg",
+          "small": "public/app/plugins/panel/candlestick/img/candlestick.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/candlestick",
+      "name": "Candlestick",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": ""
+    },
+    "canvas": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/canvas",
+      "hideFromList": false,
+      "id": "canvas",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Explicit element placement",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/canvas/img/icn-canvas.svg",
+          "small": "public/app/plugins/panel/canvas/img/icn-canvas.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/canvas",
+      "name": "Canvas",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": ""
+    },
+    "dashlist": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/dashlist",
+      "hideFromList": false,
+      "id": "dashlist",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "List of dynamic links to other dashboards",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/dashlist/img/icn-dashlist-panel.svg",
+          "small": "public/app/plugins/panel/dashlist/img/icn-dashlist-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/dashlist",
+      "name": "Dashboard list",
+      "signature": "internal",
+      "skipDataQuery": true,
+      "sort": 16,
+      "state": ""
+    },
+    "flamegraph": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/flamegraph",
+      "hideFromList": false,
+      "id": "flamegraph",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/flamegraph/img/icn-flamegraph.svg",
+          "small": "public/app/plugins/panel/flamegraph/img/icn-flamegraph.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/flamegraph",
+      "name": "Flame Graph",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": ""
+    },
+    "gauge": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/gauge",
+      "hideFromList": false,
+      "id": "gauge",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Standard gauge visualization",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/gauge/img/icon_gauge.svg",
+          "small": "public/app/plugins/panel/gauge/img/icon_gauge.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/gauge",
+      "name": "Gauge",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 4,
+      "state": ""
+    },
+    "geomap": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/geomap",
+      "hideFromList": false,
+      "id": "geomap",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Geomap panel",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/geomap/img/icn-geomap.svg",
+          "small": "public/app/plugins/panel/geomap/img/icn-geomap.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/geomap",
+      "name": "Geomap",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": ""
+    },
+    "gettingstarted": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/gettingstarted",
+      "hideFromList": true,
+      "id": "gettingstarted",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/gettingstarted/img/icn-dashlist-panel.svg",
+          "small": "public/app/plugins/panel/gettingstarted/img/icn-dashlist-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/gettingstarted",
+      "name": "Getting Started",
+      "signature": "internal",
+      "skipDataQuery": true,
+      "sort": 100,
+      "state": ""
+    },
+    "graph": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/graph",
+      "hideFromList": false,
+      "id": "graph",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "The old default graph panel",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/graph/img/icn-graph-panel.svg",
+          "small": "public/app/plugins/panel/graph/img/icn-graph-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/graph",
+      "name": "Graph (old)",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 13,
+      "state": "deprecated"
+    },
+    "heatmap": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/heatmap",
+      "hideFromList": false,
+      "id": "heatmap",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Like a histogram over time",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/heatmap/img/icn-heatmap-panel.svg",
+          "small": "public/app/plugins/panel/heatmap/img/icn-heatmap-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/heatmap",
+      "name": "Heatmap",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 10,
+      "state": ""
+    },
+    "histogram": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/histogram",
+      "hideFromList": false,
+      "id": "histogram",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Distribution of values presented as a bar chart.",
+        "keywords": [
+          "distribution",
+          "bar chart",
+          "frequency",
+          "proportional"
+        ],
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/histogram/img/histogram.svg",
+          "small": "public/app/plugins/panel/histogram/img/histogram.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/histogram",
+      "name": "Histogram",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 12,
+      "state": ""
+    },
+    "logs": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/logs",
+      "hideFromList": false,
+      "id": "logs",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/logs/img/icn-logs-panel.svg",
+          "small": "public/app/plugins/panel/logs/img/icn-logs-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/logs",
+      "name": "Logs",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": ""
+    },
+    "news": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/news",
+      "hideFromList": false,
+      "id": "news",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "RSS feed reader",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/news/img/news.svg",
+          "small": "public/app/plugins/panel/news/img/news.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/news",
+      "name": "News",
+      "signature": "internal",
+      "skipDataQuery": true,
+      "sort": 17,
+      "state": "beta"
+    },
+    "nodeGraph": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/nodeGraph",
+      "hideFromList": false,
+      "id": "nodeGraph",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/nodeGraph/img/icn-node-graph.svg",
+          "small": "public/app/plugins/panel/nodeGraph/img/icn-node-graph.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/nodeGraph",
+      "name": "Node Graph",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": ""
+    },
+    "piechart": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/piechart",
+      "hideFromList": false,
+      "id": "piechart",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "The new core pie chart visualization",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/piechart/img/icon_piechart.svg",
+          "small": "public/app/plugins/panel/piechart/img/icon_piechart.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/piechart",
+      "name": "Pie chart",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 8,
+      "state": ""
+    },
+    "stat": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/stat",
+      "hideFromList": false,
+      "id": "stat",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Big stat values & sparklines",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/stat/img/icn-singlestat-panel.svg",
+          "small": "public/app/plugins/panel/stat/img/icn-singlestat-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/stat",
+      "name": "Stat",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 3,
+      "state": ""
+    },
+    "state-timeline": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/state-timeline",
+      "hideFromList": false,
+      "id": "state-timeline",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "State changes and durations",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/state-timeline/img/timeline.svg",
+          "small": "public/app/plugins/panel/state-timeline/img/timeline.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/state-timeline",
+      "name": "State timeline",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 9,
+      "state": ""
+    },
+    "status-history": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/status-history",
+      "hideFromList": false,
+      "id": "status-history",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Periodic status history",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/status-history/img/status.svg",
+          "small": "public/app/plugins/panel/status-history/img/status.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/status-history",
+      "name": "Status history",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 11,
+      "state": ""
+    },
+    "table": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/table",
+      "hideFromList": false,
+      "id": "table",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Supports many column styles",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/table/img/icn-table-panel.svg",
+          "small": "public/app/plugins/panel/table/img/icn-table-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/table",
+      "name": "Table",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 6,
+      "state": ""
+    },
+    "table-old": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/table-old",
+      "hideFromList": false,
+      "id": "table-old",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Table Panel for Grafana",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/table-old/img/icn-table-panel.svg",
+          "small": "public/app/plugins/panel/table-old/img/icn-table-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/table-old",
+      "name": "Table (old)",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": "deprecated"
+    },
+    "text": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/text",
+      "hideFromList": false,
+      "id": "text",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Supports markdown and html content",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/text/img/icn-text-panel.svg",
+          "small": "public/app/plugins/panel/text/img/icn-text-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/text",
+      "name": "Text",
+      "signature": "internal",
+      "skipDataQuery": true,
+      "sort": 14,
+      "state": ""
+    },
+    "timeseries": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/timeseries",
+      "hideFromList": false,
+      "id": "timeseries",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Time based line, area and bar charts",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/timeseries/img/icn-timeseries-panel.svg",
+          "small": "public/app/plugins/panel/timeseries/img/icn-timeseries-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/timeseries",
+      "name": "Time series",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 1,
+      "state": ""
+    },
+    "traces": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/traces",
+      "hideFromList": false,
+      "id": "traces",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/traces/img/traces-panel.svg",
+          "small": "public/app/plugins/panel/traces/img/traces-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/traces",
+      "name": "Traces",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": ""
+    },
+    "trend": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/trend",
+      "hideFromList": false,
+      "id": "trend",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Like timeseries, but when x != time",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/trend/img/trend.svg",
+          "small": "public/app/plugins/panel/trend/img/trend.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/trend",
+      "name": "Trend",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": "beta"
+    },
+    "welcome": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/welcome",
+      "hideFromList": true,
+      "id": "welcome",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "",
+        "keywords": null,
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/welcome/img/icn-dashlist-panel.svg",
+          "small": "public/app/plugins/panel/welcome/img/icn-dashlist-panel.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/welcome",
+      "name": "Welcome",
+      "signature": "internal",
+      "skipDataQuery": true,
+      "sort": 100,
+      "state": ""
+    },
+    "xychart": {
+      "angular": {
+        "detected": false,
+        "hideDeprecation": false
+      },
+      "baseUrl": "public/app/plugins/panel/xychart",
+      "hideFromList": false,
+      "id": "xychart",
+      "info": {
+        "author": {
+          "name": "Grafana Labs",
+          "url": "https://grafana.com"
+        },
+        "build": {},
+        "description": "Supports arbitrary X vs Y in a graph to visualize the relationship between two variables.",
+        "keywords": [
+          "scatter",
+          "plot"
+        ],
+        "links": null,
+        "logos": {
+          "large": "public/app/plugins/panel/xychart/img/icn-xychart.svg",
+          "small": "public/app/plugins/panel/xychart/img/icn-xychart.svg"
+        },
+        "screenshots": null,
+        "updated": "",
+        "version": ""
+      },
+      "loadingStrategy": "script",
+      "module": "core:plugin/xychart",
+      "name": "XY Chart",
+      "signature": "internal",
+      "skipDataQuery": false,
+      "sort": 100,
+      "state": ""
+    }
+  },
+  "passwordHint": "",
+  "passwordlessEnabled": "",
+  "pluginAdminEnabled": true,
+  "pluginAdminExternalManageEnabled": false,
+  "pluginCatalogHiddenPlugins": [],
+  "pluginCatalogManagedPlugins": [],
+  "pluginCatalogPreinstalledPlugins": [
+    {
+      "id": "grafana-lokiexplore-app",
+      "version": ""
+    },
+    {
+      "id": "grafana-pyroscope-app",
+      "version": ""
+    }
+  ],
+  "pluginCatalogURL": "https://grafana.com/grafana/plugins/",
+  "profileEnabled": true,
+  "publicDashboardAccessToken": "",
+  "publicDashboardsEnabled": true,
+  "queryHistoryEnabled": true,
+  "rbacEnabled": true,
+  "recordedQueries": {
+    "enabled": true
+  },
+  "rendererAvailable": false,
+  "rendererDefaultImageHeight": 500,
+  "rendererDefaultImageScale": 1,
+  "rendererDefaultImageWidth": 1000,
+  "rendererVersion": "",
+  "reporting": {
+    "enabled": true
+  },
+  "reportingStaticContext": {},
+  "rootFolderUID": "general",
+  "rudderstackConfigUrl": "",
+  "rudderstackDataPlaneUrl": "",
+  "rudderstackIntegrationsUrl": "",
+  "rudderstackSdkUrl": "",
+  "rudderstackWriteKey": "",
+  "samlEnabled": false,
+  "samlName": "",
+  "secretsManagerPluginEnabled": false,
+  "secureSocksDSProxyEnabled": false,
+  "sharedWithMeFolderUID": "sharedwithme",
+  "sigV4AuthEnabled": false,
+  "snapshotEnabled": true,
+  "sqlConnectionLimits": {
+    "connMaxLifetime": 14400,
+    "maxIdleConns": 100,
+    "maxOpenConns": 100
+  },
+  "supportBundlesEnabled": true,
+  "tokenExpirationDayLimit": -1,
+  "trustedTypesDefaultPolicyEnabled": false,
+  "unifiedAlerting": {
+    "alertStateHistoryBackend": "annotations",
+    "minInterval": "10s"
+  },
+  "unifiedAlertingEnabled": true,
+  "verifyEmailEnabled": false,
+  "viewersCanEdit": false
+}
