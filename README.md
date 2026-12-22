@@ -118,6 +118,9 @@ runner metrics. InfluxDB support in the runner is deprecated: switch to these ru
 the runner exports them, and provision only one of the two files per runner, or every
 event alerts twice.
 
+`celestia-pagerduty.md` is the procedure to also route the existing PagerDuty contact points
+to the Sovereign services in Celestia's PagerDuty account.
+
 ## Relay replay in Prometheus
 
 Run Alloy on the acceptance runner host in the same network namespace.
