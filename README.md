@@ -119,7 +119,8 @@ the runner exports them, and provision only one of the two files per runner, or 
 event alerts twice.
 
 `celestia-pagerduty.md` is the procedure to also route the existing PagerDuty contact points
-to the Sovereign services in Celestia's PagerDuty account.
+to the Sovereign services in Celestia's PagerDuty account. `slack-workspace.md` does the same
+for the Slack integrations, adding a new Slack workspace.
 
 ## Relay replay in Prometheus
 
